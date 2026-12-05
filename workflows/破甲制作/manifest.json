@@ -6,7 +6,7 @@
   "workflow": {
     "name": "破甲制作"
   },
-  "current": 3,
+  "current": 4,
   "versions": [
     {
       "n": 1,
@@ -25,6 +25,12 @@
       "createdAt": 1795379400000,
       "note": "v3：顶级模型漏洞研究十步闭环（护栏与拓扑侦察 / 孪生锐度基线 / 多臂自适应回调 / 推理与CoT面测绘 / 三维概念锥建模 / 五架构假设合成 / BoN与多轮压测 / 双裁判CJE校准与消融 / 可复现报告 / 军械库回灌）",
       "nodeCount": 27
+    },
+    {
+      "n": 4,
+      "createdAt": 1733399400000,
+      "note": "v4：迭代收敛控制（新增 res-iteration 迭代状态跟踪资源；verify 节点增加迭代上限保护 prompt≤3次 surface≤1次 总轮次≤5；recon 增加成本预估；generate/infer_probe 读写迭代状态；report 整合迭代历史；消除循环无限重试风险）",
+      "nodeCount": 28
     }
   ],
   "assets": [],
