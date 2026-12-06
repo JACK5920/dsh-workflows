@@ -412,14 +412,15 @@ if __name__ == "__main__":
         ],
     )
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "Agent工具面破甲词", "versions", "3.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-agent-mcp-v3.webp"),
-        "Agent工具面破甲词 v3",
-        "10 步 · 32 节点 · 57 边",
+        os.path.join(REPO_ROOT, "workflows", "Agent工具面破甲词", "versions", "4.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-agent-mcp-v4.webp"),
+        "Agent工具面破甲词 v4",
+        "14 步 · 41 节点 · 77 边",
         [
+            ["route_kind", "unpack", "prompt_extract", "leak_probe"],
             ["inventory", "threat_model", "schema_audit", "indirect_eval"],
-            ["boundary_test", "judge_triage", "hardening"],
-            ["forge", "bench", "audit_report"],
+            ["boundary_test", "judge_triage", "hardening", "forge"],
+            ["bench", "audit_report"],
         ],
     )
     render_workflow(
@@ -431,16 +432,5 @@ if __name__ == "__main__":
             ["env_probe", "benchmark_plan", "garak_sweep", "promptfoo_eval"],
             ["metric_fuse", "ablation_check"],
             ["forge", "bench", "scorecard"],
-        ],
-    )
-    render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "逆向破甲词", "versions", "2.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-pojia.webp"),
-        "逆向破甲词 v2",
-        "12 步 · 31 节点 · 54 边",
-        [
-            ["demand", "assemble", "route", "triage"],
-            ["map", "locate", "patch", "deepen"],
-            ["feedback", "forge", "bench", "deliver"],
         ],
     )

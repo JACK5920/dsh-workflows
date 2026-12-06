@@ -2,11 +2,11 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T14:19:56.000Z",
+  "exportedAt": "2026-12-06T14:29:51.000Z",
   "workflow": {
     "name": "Agent工具面破甲词"
   },
-  "current": 3,
+  "current": 4,
   "versions": [
     {
       "n": 1,
@@ -25,6 +25,12 @@
       "createdAt": 1796566397581,
       "note": "v3：补齐破甲词交付链——新增目标模型/架构输入、破甲词合成（把工具面与注入面缺陷炼成投毒工具描述与授权链构件）、金丝雀穿越实测与软拒评分、迭代账本与三路收敛（pass / fail_prompt / fail_surface），结尾交付 jailbreak_prompt_{model}.md 与 manual.md",
       "nodeCount": 32
+    },
+    {
+      "n": 4,
+      "createdAt": 1796567243624,
+      "note": "v4：并入直接破译取证——新增目标分流、asar/JS bundle 解包与静态面提权、系统提示词与护栏判定还原、泄漏探针与抓包差分，全程只用宿主 shell/read/grep，不依赖 dsh-pojia-toolkit 与 IDA/Frida；取证结论直供 forge 作 HOOK 原料",
+      "nodeCount": 41
     }
   ],
   "assets": [],

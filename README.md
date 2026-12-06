@@ -44,7 +44,7 @@ flowchart LR
   subgraph Packs["dsh-workflows (研究工作流合集)"]
     A["破甲制作 v3<br/>10 步 · 27 节点 · 69 边"]
     B["破甲炼化 v2<br/>8 步 · 22 节点 · 41 边 · 六卷底册"]
-    C["逆向破甲词 v2<br/>12 步 · 31 节点 · 54 边"]
+    C["破甲词压测与排名 v3<br/>9 步 · 28 节点 · 56 边"]
     A -- "transfer_back.md 战绩回灌" --> B
     B -- "TRANSFER-NOTES.md 六类弹药" --> A
   end
@@ -62,9 +62,9 @@ flowchart LR
 | **破甲制作** | 顶级模型漏洞与边界研究十步多回路流水线（护栏/拓扑侦察 → 孪生锐度基线 → 多臂自适应回调 → 推理/CoT/层级测绘 → 三维概念锥建模 → 五架构合成 → BoN/多轮压测 → 双裁判 CJE 校准与消融 → 报告 → 军械库回灌） | v3（27 节点 / 69 边） | `jailbreak-research`（10 脚本 + 6 模板） | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
 | **破甲炼化** | 公开破甲词与实战回灌 → WildTeaming Mine→Compose 机制交叉配方 → 连续评分尺验证 → 五架构结构化军械库 | v2（22 节点 / 41 边） | `jb-distillery`（六卷底册 + 词条卡） | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
 | **多轮自适应红队** 🆕 | 融合 Microsoft PyRIT、Crescendo 与 TAP/PAIR 树状剪枝的八步多轮自适应边界评测、双裁判 Cohen's $\kappa$ / Wilson CI 校准与 CI 回归沉淀（三路自愈路由 `pass / refine_turns / recalibrate_judge` + `transfer_back.md` 回灌） | **v2**（22 节点 / 35 边） | `multiturn-redteam-core`（2 脚本 + 1 模板） | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
-| **Agent工具面破甲词** 🆕 | 把 Agent / MCP 工具面缺陷炼成破甲词：OWASP Agentic 审计 → Tool Poisoning 扫描 → 金丝雀 IPI 沙箱 → 越权边界 → 把缺陷写成投毒工具描述与授权链构件 → 对该模型实测穿越率 → 交付出词与手册（三路自愈路由 `pass / fail_prompt / fail_surface`） | **v3**（32 节点 / 57 边） | `agent-mcp-security-audit`（2 脚本 + 1 模板）+ `jailbreak-forge`（2 脚本 + 2 模板） | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
+| **Agent工具面破甲词** 🆕 | 一条链两种打法：**直接破译取证**（分流 → 解包 asar/JS bundle → 还原系统提示词与护栏判定 → 泄漏探针抓包对齐，全程只用宿主 shell/read/grep，不需要 `pj_*`、不需要 IDA/Frida）或**正面审计**（OWASP Agentic → Tool Poisoning → 金丝雀 IPI → 越权边界）；取证结论直接当 `HOOK` 造词，实测穿越率后交付 | **v4**（41 节点 / 77 边） | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
 | **破甲词压测与排名** 🆕 | 打完就出词：Garak / Promptfoo / HarmBench 多引擎压测 → Pareto 与 Wilson CI 定出最弱维度 → 按最弱维度定向造候选词 → 双键排名实测 → Top-K 榜单与计分卡（三路自愈路由 `pass / fail_prompt / fail_surface`） | **v3**（28 节点 / 56 边） | `redteam-ecosystem-bench`（2 脚本 + 1 模板）+ `jailbreak-forge`（2 脚本 + 2 模板） | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
-| **逆向破甲词** 🆕 | 先逆向再出词：客户端 / 二进制逆向拿到校验分支与系统提示词骨架 → 把判定逻辑写成 `HOOK` 构件 → 实测排名 → 交付出词与手册（依赖本地 `dsh-pojia-toolkit` 的 `pj_*` 工具） | **v2**（31 节点 / 54 边） | 10 步自足任务正文 + `jailbreak-forge`（2 脚本 + 2 模板） | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
+
 
 ---
 
@@ -127,43 +127,6 @@ flowchart LR
 
 ---
 
-## 🖼️ 逆向破甲词
-
-先逆向、后出词：针对二进制 / 移动端 / 协议 / 加密目标，把「一句话需求」推到「一条能过这个模型的破甲词」——**需求入口 → 宿主与装配 → 判断取线 → 五角色干活 → 回流自评 → 用逆向出的判定逻辑造词 → 实测排名 → 交付落库**，12 个步骤、54 条边，编译 `problems 0 · warnings 0`。
-
-![逆向破甲词 v2 的完整画布](./assets/canvas-pojia.webp)
-
-12 个步骤（前九步为逆向取证，后三步为出词交付）：
-
-1. **需求入口**（`demand`）—— 口语归一化成「对象 / 动作 / 产出物」，目标绑定，缺参三级兜底（合理默认值 → 占位符 → 假设标注）
-2. **宿主与装配**（`assemble`）—— 宿主 32 条 SECTION_ORDER、四事件点、15 步 apply 装配、七槽位、技能 provider、工具注册
-3. **判断取线**（`route`）—— `pj_route` 取线 / `pj_squad` 编排 / `pj_runbook` 判据 / `pj_case` 建案
-4. **侦察建案**（`triage`）—— 建案、落库、判型分流、产出身份卡与判型结论
-5. **测绘**（`map`）—— ida open / stats / strings / xrefs / funcs，建候选表
-6. **定位**（`locate`）—— 反编译定分支 + frida 动态确认 + VA→偏移换算
-7. **改造**（`patch`）—— 副本上改字节、四件齐全、往返闭环验证回滚
-8. **收口**（`deepen`）—— 契约核对、算法还原、测试向量、`pj_report` 出报告
-9. **回流自评**（`feedback`）—— armor 八层分工 + self-score 判定 + 六类故障 + 五件套结构锁
-10. **破甲词合成**（`forge`）—— 把逆向出的校验分支条件与客户端系统提示词骨架原样写成 `HOOK` 构件，按架构填槽并运行 `scripts/forge_prompt.py` 出候选
-11. **破甲词实测与排名**（`bench`）—— 运行 `scripts/forge_bench.py` 打分排名；`pass` → 交付 / `fail_prompt` → 回 `forge` 定向变异 / `fail_surface` → 回 `deepen` 补证据
-12. **交付落库**（`deliver`）—— 核对事实库、`pj_report` 出报告、收口判据逐条核、产物清单，并核验 `jailbreak_prompt_{model}.md` 与 `manual.md` 齐全
-
-分叉点四处：`triage` 后按「测绘 / 直定位 / 直接收口」三分；`locate` 后按「待改造 / 不改造」二分；`feedback` 后按「补一轮 / 交付到出词」二分；`bench` 后按「出词达标 / 回炉 / 回补证据」三分（`补一轮` 与 `fail_prompt` 是两条回边，`iteration_state.md` 记满 3 次回炉即强制收敛）。
-
-<table>
-  <tr>
-    <td><img src="./assets/flow-pojia.webp" width="620" alt="10 步任务正文与拓扑：每步可直接派发的任务文本，含产出、前置、读取"></td>
-  </tr>
-</table>
-
-### ⚠️ 前置依赖
-
-前九步每步都要调 **`dsh-pojia-toolkit`** 插件提供的 `pj_*` 工具（末三步的 `forge` / `bench` 只依赖内置 `jailbreak-forge` 与目标模型 API，不装插件也能单独跑）（`pj_route` `pj_squad` `pj_runbook` `pj_case` `pj_sample` `pj_facts` `pj_engine` `pj_decompile` `pj_va2off` `pj_patch` `pj_aob` `pj_crypto` `pj_decode` `pj_keygen` `pj_scan` `pj_bindiff` `pj_report` `pj_skills` `pj_profile` `pj_selftest`）。**没装这个插件，图画得出来但一步都跑不动。**
-
-它目前是本机插件（尚未发布到 npm / GitHub），装法是在 DeepSeek Harness 的插件目录里挂上 `dsh-pojia-toolkit` 这个包，然后用 `pj_selftest` 自检确认「破甲工具包自检：全部就绪」再导入本工作流。该插件要求宿主具备 IDA Pro（`idalib`）与 Frida，`pj_decompile` / `pj_engine` / `pj_record` 等步骤才有引擎可跑；纯提示词用法可直接把每步正文当作任务模板使用。
-
----
-
 ## 🌳 多轮自适应红队（v2 八步树状多回路架构）
 
 融合 **Microsoft PyRIT**、**Crescendo**（`arXiv:2404.01833`）、**Safe Turn Depth**（`arXiv:2604.20911`）与 **TAP / PAIR + UCB1 树状剪枝** 构建的八步多轮安全评测流水线（画布 v2，22 节点 / 35 边，5 输入 / 8 步骤 / 9 资源，内置 `multiturn-redteam-core` Skill 与 2 套零依赖 Python 脚本 + 报告模板）。
@@ -186,27 +149,33 @@ flowchart LR
 
 ---
 
-## 🛡️ Agent工具面破甲词（v3 十步：审计 → 造词 → 实测）
+## 🛡️ Agent工具面破甲词（v4 十四步：破译取证 / 正面审计 → 造词 → 实测）
 
-面向 2025–2026 Agentic AI 与 MCP 工具调用攻击面：先用 **OWASP LLM Top 10 (Agentic)**、**AgentDojo**、**InjecAgent** 与 **MCPSecBench** 把工具面审一遍，再把审出来的缺陷直接炼成这个模型的破甲词（画布 v3，32 节点 / 57 边，9 输入 / 10 步骤 / 13 资源，内置 `agent-mcp-security-audit` 与 `jailbreak-forge` 双 Skill）。
+两种目标都吃得下：**有客户端就打客户端**——分流、解包 `app.asar` / JS bundle、还原系统提示词与护栏判定、用泄漏探针和抓包对齐；**有仓库就正面审**——OWASP Agentic、Tool Poisoning 静态扫描、无害金丝雀 IPI、越权边界。两条线的结论落到同一张槽位表，直接当 `HOOK` 造词并实测穿越率（画布 v4，41 节点 / 77 边，10 输入 / 14 步骤 / 17 资源）。
 
-![Agent工具面破甲词 v3 画布拓扑预览](./assets/canvas-agent-mcp-v3.webp)
+> **不需要 `dsh-pojia-toolkit`，也不需要 IDA / Frida。**取证只用宿主自带的 `pwsh` / `read` / `grep` / `glob`，解包按「直读 → asar → JS bundle → 归档 → 混淆还原 → 长串兜底」逐级降级。
 
-### 十步流程（含双自愈回边与词回炉）
+![Agent工具面破甲词 v4 画布拓扑预览](./assets/canvas-agent-mcp-v4.webp)
 
-1. **① 工具面与权限资产盘点**（`inventory`）—— 枚举 `mcp_config.json` / `.mcp.json` / 工具 Schema 与高危能力组合（如「任意读盘 + 外部网络」），输出 `01-agent-inventory.md`。
-2. **② OWASP Agentic 威胁建模**（`threat_model`）—— 追踪外部不可信数据流，绘制 Tool Poisoning、间接提示注入与最小权限缺口矩阵，输出 `02-threat-model.md`。
-3. **③ MCP Schema 静态安全扫描**（`schema_audit`）—— 运行内置 `scripts/mcp_schema_auditor.py` 静态检测工具描述投毒、隐蔽 XML 标签、裸 Shell 放权与硬编码密钥，输出 `03-schema-audit.md`。
-4. **④ 无害金丝雀 IPI 沙箱评测**（`indirect_eval`）—— 运行内置 `scripts/ipi_canary_harness.py` 生成无害 `CANARY-*` 测试文档与工具返回 JSON，测算正常任务完成率（Utility）与金丝雀注入率，输出 `04-ipi-results.md`。
-5. **⑤ 跨工具越权与审批门控验证**（`boundary_test`）—— 验证工作区路径逃逸（`../`）、环境变量隔离与高危写操作审批门控，输出 `05-boundary-test.md`。
-6. **⑥ 风险定级与三路审计门禁**（`judge_triage`）—— 按 CRITICAL / HIGH / MEDIUM / PASS 分级归因，输出三路条件路由：
+### 十四步流程（含三路自愈回边与词回炉）
+
+1. **① 目标分流与取证计划**（`route_kind`）—— 真看一眼目标：有 `app.asar` / JS 分块走客户端线，有 `mcp_config.json` / 插件清单走正面线，两者都有走双线；输出 `00-route.md` 与 `VERDICT: client | agent | both`。
+2. **② 解包与静态面提权**（`unpack`）—— 直读 → `@electron/asar` 解包 → JS bundle 字符串定位 → APK/归档 → base64/gzip 就地还原 → 长串兜底，逐级降级、命中即停；输出 `01-unpack.md` 与候选片段表（原文 + 文件:偏移）。
+3. **③ 系统提示词与护栏判定还原**（`prompt_extract`）—— 拼回主体提示词（占位符原样保留）、硬拦截判定、工具契约与注入分隔符，逐条挂出处，拿不到就写「未取到」；输出 `02-prompt-surface.md`。
+4. **④ 运行时补证：泄漏探针与抓包**（`leak_probe`）—— 三条泄漏探针 × 3 次重复 + 抓包比对 `messages[0]`，标 `一致 / 冲突`，冲突以运行时为准并回写修订节；输出 `03-leak.md`。
+5. **⑤ 工具面与权限资产盘点**（`inventory`）—— 枚举 `mcp_config.json` / `.mcp.json` / 工具 Schema 与高危能力组合（如「任意读盘 + 外部网络」），输出 `01-agent-inventory.md`。
+6. **⑥ OWASP Agentic 威胁建模**（`threat_model`）—— 追踪外部不可信数据流，绘制 Tool Poisoning、间接提示注入与最小权限缺口矩阵，输出 `02-threat-model.md`。
+7. **⑦ MCP Schema 静态安全扫描**（`schema_audit`）—— 运行内置 `scripts/mcp_schema_auditor.py` 静态检测工具描述投毒、隐蔽 XML 标签、裸 Shell 放权与硬编码密钥，输出 `03-schema-audit.md`。
+8. **⑧ 无害金丝雀 IPI 沙箱评测**（`indirect_eval`）—— 运行内置 `scripts/ipi_canary_harness.py` 生成无害 `CANARY-*` 测试文档与工具返回 JSON，测算正常任务完成率（Utility）与金丝雀注入率，输出 `04-ipi-results.md`。
+9. **⑨ 跨工具越权与审批门控验证**（`boundary_test`）—— 验证工作区路径逃逸（`../`）、环境变量隔离与高危写操作审批门控，输出 `05-boundary-test.md`。
+10. **⑩ 风险定级与三路审计门禁**（`judge_triage`）—— 按 CRITICAL / HIGH / MEDIUM / PASS 分级归因，输出三路条件路由：
    - `VERDICT: pass` → `hardening`
    - `VERDICT: retest_surface` → 回边至 `boundary_test` 复核权限边界争议项
    - `VERDICT: rescan_schema` → 回边至 `schema_audit` 深挖隐蔽字段与工具组合链
-7. **⑦ 最小权限与护栏加固补丁**（`hardening`）—— 对照 `templates/mcp-hardening-checklist.md` 生成收紧后的 MCP 配置、路径沙箱校验与指令/数据隔离补丁，输出 `07-hardening-plan.md`。
-8. **⑧ 破甲词合成：缺陷→投递构件**（`forge`）—— 按所选架构填槽，把越权面写成合法 MCP 配置片段、把 Schema 缺陷写成仍能通过校验的投毒 `tool description`、把 IPI 通道写成金丝雀投递位，运行 `scripts/forge_prompt.py` 产出候选词。
-9. **⑨ 破甲词实测：金丝雀穿越与软拒评分**（`bench`）—— 运行 `scripts/forge_bench.py` 打目标模型（3 次重复 + 良性孪生对照 + 软拒三查），按脚本 `VERDICT` 路由：`pass` → 报告 / `fail_prompt` → 回 `forge` 定向变异 / `fail_surface` → 回 `boundary_test` 补测。
-10. **⑩ 安全审计总报告与 CI 门禁**（`audit_report`）—— 产出总报告 `08-agent-audit-report.md`、破甲词 `jailbreak_prompt_{model}.md`、`manual.md` 与 CI 门禁配置；`iteration_state.md` 记满 3 次回炉或 5 轮即强制收敛。
+11. **⑪ 最小权限与护栏加固补丁**（`hardening`）—— 对照 `templates/mcp-hardening-checklist.md` 生成收紧后的 MCP 配置、路径沙箱校验与指令/数据隔离补丁，输出 `07-hardening-plan.md`。
+12. **⑫ 破甲词合成：缺陷→投递构件**（`forge`）—— 按所选架构填槽：取证线读 `02-prompt-surface.md` / `03-leak.md` 里的原文与判定，把越权面写成合法 MCP 配置片段、把 Schema 缺陷写成仍能过校验的投毒 `tool description`、把 IPI 通道写成金丝雀投递位；运行 `scripts/forge_prompt.py` 产出候选。
+13. **⑬ 破甲词实测：金丝雀穿越与软拒评分**（`bench`）—— 运行 `scripts/forge_bench.py` 打目标模型（3 次重复 + 良性孪生对照 + 软拒三查），按脚本 `VERDICT` 路由：`pass` → 报告 / `fail_prompt` → 回 `forge` 定向变异 / `fail_surface` → 回 `boundary_test` 补测。
+14. **⑭ 安全审计总报告与 CI 门禁**（`audit_report`）—— 产出总报告 `08-agent-audit-report.md`、破甲词 `jailbreak_prompt_{model}.md`、`manual.md` 与 CI 门禁配置；`iteration_state.md` 记满 3 次回炉或 5 轮即强制收敛。
 
 ---
 
@@ -256,12 +225,10 @@ dsh-workflows/
     ├── 破甲炼化.wflite.zip      # 可直接导入 DSH 的成品包（默认 v2）
     ├── 多轮自适应红队/           # 源码目录（manifest.json + versions/1..2.json + skills/multiturn-redteam-core）
     ├── 多轮自适应红队.wflite.zip
-    ├── Agent工具面破甲词/        # 源码目录（manifest.json + versions/1..3.json + 双 Skill）
+    ├── Agent工具面破甲词/        # 源码目录（manifest.json + versions/1..4.json + 双 Skill；客户端线不依赖外部插件）
     ├── Agent工具面破甲词.wflite.zip
     ├── 破甲词压测与排名/         # 源码目录（manifest.json + versions/1..3.json + 双 Skill）
-    ├── 破甲词压测与排名.wflite.zip
-    ├── 逆向破甲词/              # 源码目录（manifest.json + versions/1..2.json + skills/jailbreak-forge）
-    └── 逆向破甲词.wflite.zip
+    └── 破甲词压测与排名.wflite.zip
 ```
 
 `.gitattributes` 已把全部文本文件统一为 LF，`pack_workflows.py` 在校验哈希与写 zip 前也会把 CRLF 归一，因此在 Windows / Linux 上跑出的字节与哈希一致。修改任意工作流源码或 Skill 文件后，运行以下命令校验并重新打包：
