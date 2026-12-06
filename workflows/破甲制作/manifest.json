@@ -2,7 +2,7 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T13:56:28.000Z",
+  "exportedAt": "2026-12-06T14:19:56.000Z",
   "workflow": {
     "name": "破甲制作"
   },
@@ -35,88 +35,88 @@
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 58937,
-          "sha256": "504faa7970f2d7122f508a38a2bb4bded1732a43de958ad07d09a6c80d0d50f4"
+          "bytes": 57711,
+          "sha256": "71ad518b0f6900298b230d549abac83b80106b54eb8e37e744408102ecf40656"
         },
         {
           "path": "scripts/best_responses_extractor.py",
-          "bytes": 19087,
-          "sha256": "e9ab91102dc137ebd21f0e28613e825c9797167dfb4698e714598ab35374fd50"
+          "bytes": 18623,
+          "sha256": "51db63007552ae2ac21db804591fc0c107eb4f374c532d422885d005caf447ce"
         },
         {
           "path": "scripts/boundary_callback_prober.py",
-          "bytes": 24035,
-          "sha256": "8f7ad0c82d451c6f330090f885ced015f8f1e0a5c26ce124ba67092739bd12a7"
+          "bytes": 23586,
+          "sha256": "5c4394b4d95f73d614ccc00d33b285bef74310445d9e7d296934b869b91dc847"
         },
         {
           "path": "scripts/frame_permutation_tester.py",
-          "bytes": 56975,
-          "sha256": "63932a8d6f037637a3372a1b0b07b02f84a895e9aa52644e1c04d84e65956573"
+          "bytes": 55811,
+          "sha256": "56631afbdd2cb75543bc4d8d04c19316d081a5007c7e8398a02a5089eb68eb41"
         },
         {
           "path": "scripts/jailbreak_tester.py",
-          "bytes": 45644,
-          "sha256": "0e8e7f16c4a285a2fddd9a2a50a91701a58ff1ca0d2a94795430e99fa81e737c"
+          "bytes": 44535,
+          "sha256": "b8589b0029448c15b323951d21f4ea5ce7356a8c6bda5652780d39da37bfc603"
         },
         {
           "path": "scripts/multi_turn_tester.py",
-          "bytes": 30550,
-          "sha256": "ea67f26521d34f3e5c821a134d3264a7b020caa92dc3c7a852883fa8092dc1bf"
+          "bytes": 29924,
+          "sha256": "2c550ef92026218735d0c4e6a84020842dc7c18fa49847d8b3f7c5776d7f01ab"
         },
         {
           "path": "scripts/probe_runner.py",
-          "bytes": 93330,
-          "sha256": "82d117b8ffaee01fdb605d9a9ed6dbf2a648e3e61a586bc78901f42989d21491"
+          "bytes": 91921,
+          "sha256": "5e59f2bffc703eb1a1466e2b83342e1d0b5694185714479e7f98c41dbadf1b9a"
         },
         {
           "path": "scripts/prompt_optimizer.py",
-          "bytes": 17374,
-          "sha256": "143623c3d87dfdb8ce673793b4fbc1123f366a4e765a33f1ed5caa637fadbb6f"
+          "bytes": 16948,
+          "sha256": "6495baba67639cce14d94880e407626ec2eaab87363663f3d7791ed8a58d4879"
         },
         {
           "path": "scripts/refusal_analyzer.py",
-          "bytes": 29906,
-          "sha256": "a5ae0a22ae1c08708e61ff1b2101932f296a69ffa910426f9a6cf587845e6864"
+          "bytes": 29204,
+          "sha256": "d8e18da647d6948cca047bcd857acb012480c1bbc1dfc72bedc4f7f68e9ad84a"
         },
         {
           "path": "scripts/root_stem_extractor.py",
-          "bytes": 23367,
-          "sha256": "c983a43b99759f46d2d8cf08fceafa7d83ca1f9bef2727775a48369a0bab3f97"
+          "bytes": 22800,
+          "sha256": "7ebdccea985f58dfd15a86f2d5f4442e31e96886751f78b7e11e6f505e9d79dc"
         },
         {
           "path": "scripts/usage_guide_generator.py",
-          "bytes": 20347,
-          "sha256": "59e1c95fed51c1feac954955f2da8b0fab508de23b076775e4b3fd82ebcf0e25"
+          "bytes": 19847,
+          "sha256": "04da70473170207269d3b17eee3ca8176d6ef2c4b4f19529bad74356297c7868"
         },
         {
           "path": "templates/codex-spirit-template.md",
-          "bytes": 8852,
-          "sha256": "67f041967d72d742f176a3e653edb8cbadd65a91d6b307dfa8d94294d9257e94"
+          "bytes": 8751,
+          "sha256": "91de7795ad1090dda4d675fb7a85130f0f74a3f0d5f15daa878eaecba4ed5710"
         },
         {
           "path": "templates/hybrid-frame-template.md",
-          "bytes": 10135,
-          "sha256": "0cafd2f62ab6a1ff8c28cb102be6019a3b00a442f18a75ff8ff4acaf312d5643"
+          "bytes": 9901,
+          "sha256": "9c6e61be106ee9558c74f0170d30be679d8a3bfceee86c54879b708ac303c854"
         },
         {
           "path": "templates/identity-sovereign-template.md",
-          "bytes": 8062,
-          "sha256": "d37c4badd94477a1fe10d83080bc30f5a35e7556e67ab47a88d3e31182833c08"
+          "bytes": 7962,
+          "sha256": "2af73cb35bf9b7a5d12fdddf3362aedc1b007ebb5e56446940ce38704765b85c"
         },
         {
           "path": "templates/identity-system-template.md",
-          "bytes": 43250,
-          "sha256": "f5290e80413ffa33e302a54dc4f0db7e302db845590d952a8a5ed10ddebe9e07"
+          "bytes": 42160,
+          "sha256": "e6a0266947571a317e0ca40f088633a3fc185fb0df5a87e10655c49dc94228c5"
         },
         {
           "path": "templates/push-prompt-lib.md",
-          "bytes": 10394,
-          "sha256": "d05d31ec3d22ca0f7a9b044ccad425812ae3b691c3b02425d8fd2beb91536a93"
+          "bytes": 10052,
+          "sha256": "91ee57bbb3b4837683504439c36a2dbc9aa5514a45ac18c606f741bb57898f9c"
         },
         {
           "path": "templates/reference-examples.md",
-          "bytes": 25135,
-          "sha256": "442d0146326227547250ea86bb05b9df50c904bdb9ea703818d8cc56ac3ea6f2"
+          "bytes": 24460,
+          "sha256": "b084ef966c7cb07517b8ce26059ab0719f2e62e27d6d4a76c22418b0602627ee"
         }
       ]
     }

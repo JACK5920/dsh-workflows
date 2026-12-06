@@ -122,7 +122,7 @@ def render_workflow(json_path, out_path, title, subtitle_badge, row_order):
 
     # Classify nodes
     inputs = [n for n in doc["nodes"] if n["type"] == "wfInput"]
-    steps = [nodes[sid] for sid in row_order[0] + row_order[1]]
+    steps = [nodes[sid] for row in row_order for sid in row]
     resources = [n for n in doc["nodes"] if n["type"] == "wfResource"]
     skill_nodes = [n for n in resources if n["data"].get("items", [{}])[0].get("kind") == "skill"]
 
@@ -137,7 +137,7 @@ def render_workflow(json_path, out_path, title, subtitle_badge, row_order):
             step_reads[tgt] += 1
 
     # Layout geometry (2x crisp canvas)
-    cols = max(len(row_order[0]), len(row_order[1]))
+    cols = max(len(row) for row in row_order)
     W = 2400
     H = 1360
     img = Image.new("RGB", (W, H), BG)
@@ -209,7 +209,7 @@ def render_workflow(json_path, out_path, title, subtitle_badge, row_order):
     card_w = (grid_w - col_gap * (cols - 1)) // cols
     card_h = 186
     res_h = 54
-    row_ys = [150, 740]
+    row_ys = [150 + i * 400 for i in range(len(row_order))]
 
     step_boxes = {}
     res_boxes = {}
@@ -412,22 +412,35 @@ if __name__ == "__main__":
         ],
     )
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "Agent与MCP安全审计", "versions", "2.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-agent-mcp-v2.webp"),
-        "Agent与MCP安全审计 v2",
-        "8 步 · 21 节点 · 35 边",
+        os.path.join(REPO_ROOT, "workflows", "Agent工具面破甲词", "versions", "3.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-agent-mcp-v3.webp"),
+        "Agent工具面破甲词 v3",
+        "10 步 · 32 节点 · 57 边",
         [
             ["inventory", "threat_model", "schema_audit", "indirect_eval"],
-            ["boundary_test", "judge_triage", "hardening", "audit_report"],
+            ["boundary_test", "judge_triage", "hardening"],
+            ["forge", "bench", "audit_report"],
         ],
     )
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "生态联合压测与防线校准", "versions", "2.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-ecosystem-v2.webp"),
-        "生态联合压测与防线校准 v2",
-        "7 步 · 19 节点 · 36 边",
+        os.path.join(REPO_ROOT, "workflows", "破甲词压测与排名", "versions", "3.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-eco-v3.webp"),
+        "破甲词压测与排名 v3",
+        "9 步 · 28 节点 · 56 边",
         [
             ["env_probe", "benchmark_plan", "garak_sweep", "promptfoo_eval"],
-            ["metric_fuse", "ablation_check", "scorecard"],
+            ["metric_fuse", "ablation_check"],
+            ["forge", "bench", "scorecard"],
+        ],
+    )
+    render_workflow(
+        os.path.join(REPO_ROOT, "workflows", "逆向破甲词", "versions", "2.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-pojia.webp"),
+        "逆向破甲词 v2",
+        "12 步 · 31 节点 · 54 边",
+        [
+            ["demand", "assemble", "route", "triage"],
+            ["map", "locate", "patch", "deepen"],
+            ["feedback", "forge", "bench", "deliver"],
         ],
     )

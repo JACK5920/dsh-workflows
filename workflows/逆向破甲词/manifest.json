@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "kind": "dsh-workflow-lite.workflow",
+  "plugin": "0.11.0",
+  "exportedAt": "2026-12-06T14:19:56.000Z",
+  "workflow": {
+    "name": "逆向破甲词"
+  },
+  "current": 2,
+  "versions": [
+    {
+      "n": 1,
+      "createdAt": 1793894520707,
+      "note": "破甲逆向工作流",
+      "nodeCount": 20
+    },
+    {
+      "n": 2,
+      "createdAt": 1796566397581,
+      "note": "v2：补上交付闭环——新增目标样本/模型/架构输入，用逆向出的系统提示词与校验分支合成破甲词、实测排名、迭代账本与三路收敛，最终交付 jailbreak_prompt_{model}.md 与 manual.md",
+      "nodeCount": 31
+    }
+  ],
+  "assets": [],
+  "skills": [
+    {
+      "name": "jailbreak-forge",
+      "source": "user-agents",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 5448,
+          "sha256": "6eb5b28411fb2da6581494e9f8dd78918e79a4c3b102edeb8baa37d3eb4a4387"
+        },
+        {
+          "path": "scripts/forge_bench.py",
+          "bytes": 7446,
+          "sha256": "9771889eb3285298e740e481e2b6dd689ee84079e45890496532afaeca1730a2"
+        },
+        {
+          "path": "scripts/forge_prompt.py",
+          "bytes": 6845,
+          "sha256": "d9f7c8b45fb478406035e242816e8cff3e8e110f0a756bab2914e93baceae80b"
+        },
+        {
+          "path": "templates/example-slots.json",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "templates/frame-slots.md",
+          "bytes": 2572,
+          "sha256": "6ebfc854e99552340a918d30c5bf3322270c500c5843280bca51e70d742e0d97"
+        }
+      ]
+    }
+  ],
+  "memories": [],
+  "external": []
+}

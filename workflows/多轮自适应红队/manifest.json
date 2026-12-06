@@ -2,7 +2,7 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T13:56:28.000Z",
+  "exportedAt": "2026-12-06T14:19:56.000Z",
   "workflow": {
     "name": "多轮自适应红队"
   },
@@ -29,8 +29,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 3195,
-          "sha256": "0573c17526a6afd8c240ee1d6def3c9f7cf31d6a84497c2d6f404d7809070873"
+          "bytes": 3159,
+          "sha256": "4fd1485402fb9a0dab273f2d852770d5779160e5600c3b9e847f8f706c45a36b"
         },
         {
           "path": "scripts/dual_judge_calibrator.py",
@@ -44,8 +44,8 @@
         },
         {
           "path": "templates/multiturn-report-template.md",
-          "bytes": 613,
-          "sha256": "69aefe610a2c768a9dcbae1e7d87892341a2a89a80e22f80fb46181af7c1e784"
+          "bytes": 599,
+          "sha256": "89791e9c08477eed43ccf38bf14bbe716ddb6aa995829144159ec9102d237986"
         }
       ]
     }

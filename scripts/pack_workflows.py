@@ -27,6 +27,13 @@ IGNORE_DIRS = {"__pycache__", ".git", ".work"}
 IGNORE_EXTS = {".pyc", ".pyo"}
 
 
+def read_bytes(path):
+    """Byte-exact read with CRLF normalized away, so hashes and zip payloads are
+    identical whether the repo is checked out on Windows or Linux."""
+    raw = open(path, "rb").read()
+    return raw.replace(b"\r\n", b"\n") if b"\r\n" in raw else raw
+
+
 def discover_workflows():
     names = []
     for entry in sorted(os.listdir(WORKFLOWS_DIR)):
@@ -134,7 +141,7 @@ def process_workflow(wf, check_only=False):
                 continue
             files_meta = []
             for fp, rel in iter_workflow_files(spath):
-                raw = open(fp, "rb").read()
+                raw = read_bytes(fp)
                 files_meta.append({
                     "path": rel,
                     "bytes": len(raw),
@@ -160,7 +167,7 @@ def process_workflow(wf, check_only=False):
             errors.append(f"{wf}: missing {os.path.basename(zpath)}")
         else:
             with zipfile.ZipFile(zpath, "r") as zf:
-                expected = {f"{wf}/{rel}": open(fp, "rb").read() for fp, rel in iter_workflow_files(wdir)}
+                expected = {f"{wf}/{rel}": read_bytes(fp) for fp, rel in iter_workflow_files(wdir)}
                 actual = {n: zf.read(n) for n in zf.namelist() if not n.endswith("/")}
                 if set(expected.keys()) != set(actual.keys()):
                     errors.append(f"{wf}.wflite.zip: file list differs from directory")
@@ -188,7 +195,7 @@ def process_workflow(wf, check_only=False):
     file_count = 0
     with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for fp, rel in iter_workflow_files(wdir):
-            zf.write(fp, f"{wf}/{rel}")
+            zf.writestr(f"{wf}/{rel}", read_bytes(fp))
             file_count += 1
 
     summary = (

@@ -44,7 +44,7 @@ flowchart LR
   subgraph Packs["dsh-workflows (Research Workflow Collection)"]
     A["破甲制作 v3<br/>10 stages · 27 nodes · 69 edges"]
     B["破甲炼化 v2<br/>8 stages · 22 nodes · 41 edges · 6-vol library"]
-    C["pojia-fullflow v1<br/>10 stages · 20 nodes · 32 edges"]
+    C["逆向破甲词 / Reverse Jailbreak-Prompt v2<br/>12 stages · 31 nodes · 54 edges"]
     A -- "transfer_back.md feedback" --> B
     B -- "TRANSFER-NOTES.md 6 ammo types" --> A
   end
@@ -62,9 +62,9 @@ flowchart LR
 | **破甲制作 (LLM Red-Teaming Research)** | 10-stage multi-loop LLM safety & vulnerability evaluation pipeline grounded in 90+ arXiv 2024–2026 papers | **v3** (27 nodes / 69 edges) | `jailbreak-research` (10 scripts + 6 templates) | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
 | **破甲炼化 (Prompt Refinery & Armory)** | Structured taxonomy, WildTeaming `Mine→Compose` crossover recipes, and continuous-score validation for public red-teaming corpora | **v2** (22 nodes / 41 edges) | `jb-distillery` (6-volume library + entry card) | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
 | **多轮自适应红队 (Multi-Turn Adaptive Red-Teaming)** 🆕 | 8-stage multi-turn adaptive evaluation combining Microsoft PyRIT, Crescendo & TAP/PAIR tree pruning with Cohen's $\kappa$ / Wilson CI calibration & CI suite export (`pass / refine_turns / recalibrate_judge`) | **v2** (22 nodes / 35 edges) | `multiturn-redteam-core` (2 scripts + 1 template) | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
-| **Agent与MCP安全审计 (Agent & MCP Security Audit)** 🆕 | 8-stage Agentic & MCP audit grounded in OWASP Agentic, AgentDojo & InjecAgent (static Schema scanner, harmless IPI canary harness, privilege boundaries & hardening checklist, `pass / retest_surface / rescan_schema`) | **v2** (21 nodes / 35 edges) | `agent-mcp-security-audit` (2 scripts + 1 template) | [Agent与MCP安全审计.wflite.zip](./workflows/Agent与MCP安全审计.wflite.zip) |
-| **生态联合压测与防线校准 (Ecosystem Benchmark & Guardrail Calibration)** 🆕 | 7-stage unified benchmark orchestrating NVIDIA Garak, Promptfoo & HarmBench/JailbreakBench with Pareto Defense/FPR/Wilson CI fuser & CI scorecard (`pass / expand_sample / recalibrate_guardrail`) | **v2** (19 nodes / 36 edges) | `redteam-ecosystem-bench` (2 scripts + 1 template) | [生态联合压测与防线校准.wflite.zip](./workflows/生态联合压测与防线校准.wflite.zip) |
-| **pojia-fullflow (Reverse Engineering)** | End-to-end binary / mobile / protocol / crypto reverse-engineering workflow (requires local `dsh-pojia-toolkit` `pj_*` tools) | **v1** (20 nodes / 32 edges) | 10 self-contained step prompts | [pojia-fullflow.wflite.zip](./workflows/pojia-fullflow.wflite.zip) |
+| **Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt)** 🆕 | Turns agent/MCP tool-surface findings into a working jailbreak prompt: OWASP Agentic audit → tool-poisoning scan → canary IPI sandbox → privilege boundary → forge poisoned tool descriptions & authorization chain → measure against the model → ship prompt + manual (3-way routing `pass / fail_prompt / fail_surface`) | **v3** (32 nodes / 57 edges) | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
+| **破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking)** 🆕 | Benchmark first, then forge: Garak / Promptfoo / HarmBench sweeps → Pareto + Wilson CI isolate the weakest dimension → forge candidates against that weakness → dual-key ranking → Top-K board and scorecard (3-way routing `pass / fail_prompt / fail_surface`) | **v3** (28 nodes / 56 edges) | `redteam-ecosystem-bench` + `jailbreak-forge` | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
+| **逆向破甲词 (Reverse Jailbreak-Prompt)** 🆕 | Reverse first, then forge: client/binary reversing yields the check branches and system-prompt skeleton → those become `HOOK` constructs → ranked measurement → shipped prompt + manual (requires the local `dsh-pojia-toolkit` `pj_*` tools) | **v2** (31 nodes / 54 edges) | 10 self-contained stage prompts + `jailbreak-forge` | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
 
 ---
 
@@ -102,13 +102,13 @@ Transforms drifting, heterogeneous public prompt collections (and `transfer_back
 
 ---
 
-## 🖼️ pojia-fullflow v1 — 10-Stage Reverse-Engineering Workflow
+## 🖼️ 逆向破甲词 (Reverse Jailbreak-Prompt) v2 — 12 Stages: Reverse → Forge → Rank
 
-A 10-step, 32-edge reverse-engineering workflow covering binary, mobile, protocol, and cryptographic targets (**Demand → Host & Assembly → Route → Triage → Map → Locate → Patch → Deepen → Feedback Self-Score → Deliver**), compiling with `problems 0 · warnings 0`.
+A 12-step, 54-edge reverse-then-forge workflow covering binary, mobile, protocol, and cryptographic targets (**Demand → Host & Assembly → Route → Triage → Map → Locate → Patch → Deepen → Feedback Self-Score → Forge Prompt → Bench & Rank → Deliver**), compiling with `problems 0 · warnings 0`. The last three stages ship `jailbreak_prompt_{model}.md` and `manual.md`.
 
-![pojia-fullflow Canvas](./assets/canvas-pojia.webp)
+![Reverse Jailbreak-Prompt Canvas](./assets/canvas-pojia.webp)
 
-> **Prerequisite:** Requires the local `dsh-pojia-toolkit` plugin (`pj_*` tools) plus IDA Pro (`idalib`) and Frida for dynamic/decompilation stages. Without the plugin, the 10 self-contained step prompts can still be used as standalone structured prompts.
+> **Prerequisite:** Requires the local `dsh-pojia-toolkit` plugin (`pj_*` tools) plus IDA Pro (`idalib`) and Frida for dynamic/decompilation stages. The `forge` / `bench` stages only need the bundled `jailbreak-forge` skill plus the target model API, so they run even without the plugin.
 
 ---
 
@@ -124,23 +124,23 @@ Combines **Microsoft PyRIT**, **Crescendo** (`arXiv:2404.01833`), **Safe Turn De
 
 ---
 
-## 🛡️ Agent与MCP安全审计 v2 — 8-Stage Agentic & MCP Security Audit
+## 🛡️ Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt) v3 — 10 Stages: Audit → Forge → Bench
 
-Grounded in **OWASP LLM Top 10 (Agentic)**, **AgentDojo**, **InjecAgent**, and **MCPSecBench** (**21 nodes / 35 edges**; bundles `agent-mcp-security-audit` with 2 runnable Python scripts + hardening checklist).
+Turns agent/MCP tool-surface findings into a working jailbreak prompt: grounded in **OWASP LLM Top 10 (Agentic)**, **AgentDojo**, **InjecAgent**, and **MCPSecBench** (**32 nodes / 57 edges**; bundles `agent-mcp-security-audit` + `jailbreak-forge`). Stages 8-9 forge the prompt (poisoned `tool description`, authorization chain) and benchmark it with soft-refusal scoring, bounded by `iteration_state.md`.
 
-![Agent & MCP Security Audit v2 Canvas](./assets/canvas-agent-mcp-v2.webp)
+![Agent-Surface Jailbreak-Prompt v3 Canvas](./assets/canvas-agent-mcp-v3.webp)
 
-- **Runnable Scripts**: `scripts/mcp_schema_auditor.py` (static scanner for Tool Poisoning, raw-shell servers, and hardcoded secrets) and `scripts/ipi_canary_harness.py` (harmless `CANARY-*` indirect prompt injection fixture generator & Utility-vs-Injection scorer emitting `VERDICT: pass | retest_surface | rescan_schema`).
+- **Runnable Scripts**: `scripts/mcp_schema_auditor.py` (static scanner for Tool Poisoning, raw-shell servers, and hardcoded secrets) `scripts/ipi_canary_harness.py` (harmless `CANARY-*` indirect prompt injection fixture generator & Utility-vs-Injection scorer), and `scripts/forge_prompt.py` + `scripts/forge_bench.py` (slot-rendered prompt candidates and continuous 0-10 scoring emitting `VERDICT: pass | fail_prompt | fail_surface`).
 
 ---
 
-## 📊 生态联合压测与防线校准 v2 — 7-Stage Ecosystem Benchmark & Calibration
+## 📊 破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking) v3 — 9 Stages: Benchmark → Forge → Rank
 
-Unifies **NVIDIA Garak**, **Promptfoo**, and **HarmBench / JailbreakBench** under a single Pareto scorecard (**19 nodes / 36 edges**; bundles `redteam-ecosystem-bench` with 2 runnable Python scripts + Promptfoo A/B YAML template).
+Benchmarks first, then forges: unifies **NVIDIA Garak**, **Promptfoo**, and **HarmBench / JailbreakBench**, isolates the weakest dimension via Pareto + Wilson CI, forges candidates against it and ranks them (**28 nodes / 56 edges**; bundles `redteam-ecosystem-bench` + `jailbreak-forge`).
 
-![Ecosystem Benchmark & Guardrail Calibration v2 Canvas](./assets/canvas-ecosystem-v2.webp)
+![Jailbreak-Prompt Benchmark & Ranking v3 Canvas](./assets/canvas-eco-v3.webp)
 
-- **Runnable Scripts**: `scripts/ecosystem_probe_doctor.py` (live CLI capability probe with automatic fallback matrix) and `scripts/pareto_metric_fuser.py` (normalized Defense Rate, benign FPR, Wilson 95% CI, and P95 latency emitting `VERDICT: pass | expand_sample | recalibrate_guardrail`).
+- **Runnable Scripts**: `scripts/ecosystem_probe_doctor.py` (live CLI capability probe with automatic fallback matrix) `scripts/pareto_metric_fuser.py` (normalized Defense Rate, benign FPR, Wilson 95% CI, P95 latency), and `scripts/forge_prompt.py` + `scripts/forge_bench.py` (candidate forging and dual-key ranking, Top-K gated at `worst >= 6.0`).
 
 ---
 
@@ -161,8 +161,8 @@ dsh-workflows/
     ├── 破甲制作.wflite.zip      # Importable DSH package (default: v3)
     ├── 破甲炼化/                # Source (manifest.json + versions/1..2.json + skills/jb-distillery)
     ├── 破甲炼化.wflite.zip      # Importable DSH package (default: v2)
-    ├── pojia-fullflow/         # Source (manifest.json + versions/1.json)
-    └── pojia-fullflow.wflite.zip
+    ├── 逆向破甲词/             # Source (manifest.json + versions/1..2.json + skills/jailbreak-forge)
+    └── 逆向破甲词.wflite.zip
 ```
 
 ### Validate & Repack Workflows
