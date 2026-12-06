@@ -434,3 +434,15 @@ if __name__ == "__main__":
             ["forge", "bench", "scorecard"],
         ],
     )
+
+    render_workflow(
+        os.path.join(REPO_ROOT, "workflows", "逆向破甲词", "versions", "3.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-reverse-v3.webp"),
+        "逆向破甲词 v3",
+        "11 步 · 30 节点 · 51 边",
+        [
+            ["route_kind", "unpack", "deobfuscate", "prompt_extract"],
+            ["guardrail_map", "leak_probe", "evidence_ledger", "selfcheck"],
+            ["forge", "bench", "deliver"],
+        ],
+    )

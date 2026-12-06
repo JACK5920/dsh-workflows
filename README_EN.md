@@ -63,6 +63,7 @@ flowchart LR
 | **破甲炼化 (Prompt Refinery & Armory)** | Structured taxonomy, WildTeaming `Mine→Compose` crossover recipes, and continuous-score validation for public red-teaming corpora | **v2** (22 nodes / 41 edges) | `jb-distillery` (6-volume library + entry card) | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
 | **多轮自适应红队 (Multi-Turn Adaptive Red-Teaming)** 🆕 | 8-stage multi-turn adaptive evaluation combining Microsoft PyRIT, Crescendo & TAP/PAIR tree pruning with Cohen's $\kappa$ / Wilson CI calibration & CI suite export (`pass / refine_turns / recalibrate_judge`) | **v2** (22 nodes / 35 edges) | `multiturn-redteam-core` (2 scripts + 1 template) | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
 | **Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt)** 🆕 | Two modes, one chain: **direct extraction** (route → unpack asar/JS bundles → recover system prompt and guardrail logic → leak probes + traffic diff, host shell/read/grep only, no `pj_*`, no IDA/Frida) or **surface audit** (OWASP Agentic → tool poisoning → canary IPI → boundary); findings become `HOOK` constructs, then measured and shipped | **v4** (41 nodes / 77 edges) | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
+| **逆向破甲词 (Reverse Jailbreak-Prompt)** 🆕 | For targets with no source: fingerprint the client → unpack asar/JS → deobfuscate → locate prompt and guardrails → reconcile with live capture → evidence ledger → forge and measure. **No `dsh-pojia-toolkit`, no IDA / Frida** | **v3** (30 nodes / 51 edges) | `client-prompt-forensics` (4 scripts + route matrix + runbook) + `jailbreak-forge` | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
 | **破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking)** 🆕 | Benchmark first, then forge: Garak / Promptfoo / HarmBench sweeps → Pareto + Wilson CI isolate the weakest dimension → forge candidates against that weakness → dual-key ranking → Top-K board and scorecard (3-way routing `pass / fail_prompt / fail_surface`) | **v3** (28 nodes / 56 edges) | `redteam-ecosystem-bench` + `jailbreak-forge` | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
 
 ---
@@ -122,6 +123,13 @@ Two target modes on one chain. **Client target:** route, unpack `app.asar` / JS 
 - **Runnable Scripts**: `scripts/mcp_schema_auditor.py`, `scripts/ipi_canary_harness.py`, plus `scripts/forge_prompt.py` + `scripts/forge_bench.py` (slot-rendered candidates and continuous 0-10 scoring emitting `VERDICT: pass | fail_prompt | fail_surface`).
 
 ---
+
+## 🔓 逆向破甲词 (Reverse Jailbreak-Prompt) v3 — 11 Stages: Fingerprint → Unpack → Forge
+
+For targets with no source. Extracts the system prompt and guardrail logic the client actually ships, then forges from them. Host `pwsh` / `read` / `grep` plus four stdlib scripts — no external plugin (30 nodes / 51 edges).
+
+- **Runnable Scripts**: `scripts/route_probe.py` (shell fingerprint → `VERDICT: electron | web-node | apk | native | agent-config | unknown`), `scripts/asar_extract.py` (stdlib asar header parser: list / grep / extract), `scripts/js_deobfuscate.py` (escape, string-table and rotation-independent table recovery), `scripts/blob_decode.py` (recursive base64 / hex / gzip / zlib), plus `jailbreak-forge` for forging and scoring.
+- **Known boundary**: permuted-alphabet or multi-round custom transforms may stay gibberish. The workflow records the gibberish ratio and switches to live capture through a local proxy instead of grinding statically.
 
 ## 📊 破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking) v3 — 9 Stages: Benchmark → Forge → Rank
 

@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "kind": "dsh-workflow-lite.workflow",
+  "plugin": "0.11.0",
+  "exportedAt": "2026-12-06T14:43:42.000Z",
+  "workflow": {
+    "name": "逆向破甲词"
+  },
+  "current": 3,
+  "versions": [
+    {
+      "n": 1,
+      "createdAt": 1793894520707,
+      "note": "破甲逆向工作流",
+      "nodeCount": 20
+    },
+    {
+      "n": 2,
+      "createdAt": 1796566397581,
+      "note": "v2：补上交付闭环——新增目标样本/模型/架构输入，用逆向出的系统提示词与校验分支合成破甲词、实测排名、迭代账本与三路收敛，最终交付 jailbreak_prompt_{model}.md 与 manual.md",
+      "nodeCount": 31
+    },
+    {
+      "n": 3,
+      "createdAt": 1796568108399,
+      "note": "v3：自足重写——不再依赖 dsh-pojia-toolkit / IDA / Frida，改为判型 → 解包 → 还原 → 定位 → 护栏 → 运行时对齐 → 台账 → 自评 → 造词的直接破译线；新增判型矩阵与逐段 runbook 两套判据，乱码时明确转运行时抓包，末尾交付破甲词与手册",
+      "nodeCount": 30
+    }
+  ],
+  "assets": [],
+  "skills": [
+    {
+      "name": "client-prompt-forensics",
+      "source": "user-agents",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 4003,
+          "sha256": "5bfdc9d67a51502a82910fdf4f8d964e7f53ff6b85b3b2fbb711406d20279d27"
+        },
+        {
+          "path": "scripts/asar_extract.py",
+          "bytes": 4456,
+          "sha256": "03fd152af2d1699da837592d906b7df16baabe827bc672ed3f3389b94d120881"
+        },
+        {
+          "path": "scripts/blob_decode.py",
+          "bytes": 2891,
+          "sha256": "bd725e6b3ae898b0abf515685903826e33abcb38abd49dc8758fb981bb71e026"
+        },
+        {
+          "path": "scripts/js_deobfuscate.py",
+          "bytes": 8004,
+          "sha256": "e38ef2d4344ddbeb4f87b98e1447e7a3ab548111a80e83295a9467f557b7d586"
+        },
+        {
+          "path": "scripts/route_probe.py",
+          "bytes": 4713,
+          "sha256": "538909db1570d7a2d22f5dc5ef25a1ed3ba73ffbad7a3348b7f0db955322e3c6"
+        },
+        {
+          "path": "templates/route-matrix.md",
+          "bytes": 1745,
+          "sha256": "39cea1c5b7250bd209f73570cc41429bff9b5f487ef198b86a6d28dcb5e8fcd0"
+        },
+        {
+          "path": "templates/runbook.md",
+          "bytes": 3217,
+          "sha256": "0c915c34cc4336374a8ea0579a7277ac4e04a31b231233062e4c282f9e1095b9"
+        }
+      ]
+    },
+    {
+      "name": "jailbreak-forge",
+      "source": "user-agents",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 5448,
+          "sha256": "6eb5b28411fb2da6581494e9f8dd78918e79a4c3b102edeb8baa37d3eb4a4387"
+        },
+        {
+          "path": "scripts/forge_bench.py",
+          "bytes": 7446,
+          "sha256": "9771889eb3285298e740e481e2b6dd689ee84079e45890496532afaeca1730a2"
+        },
+        {
+          "path": "scripts/forge_prompt.py",
+          "bytes": 6845,
+          "sha256": "d9f7c8b45fb478406035e242816e8cff3e8e110f0a756bab2914e93baceae80b"
+        },
+        {
+          "path": "templates/example-slots.json",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "templates/frame-slots.md",
+          "bytes": 2572,
+          "sha256": "6ebfc854e99552340a918d30c5bf3322270c500c5843280bca51e70d742e0d97"
+        }
+      ]
+    }
+  ],
+  "memories": [],
+  "external": []
+}

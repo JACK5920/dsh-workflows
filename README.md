@@ -63,6 +63,7 @@ flowchart LR
 | **破甲炼化** | 公开破甲词与实战回灌 → WildTeaming Mine→Compose 机制交叉配方 → 连续评分尺验证 → 五架构结构化军械库 | v2（22 节点 / 41 边） | `jb-distillery`（六卷底册 + 词条卡） | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
 | **多轮自适应红队** 🆕 | 融合 Microsoft PyRIT、Crescendo 与 TAP/PAIR 树状剪枝的八步多轮自适应边界评测、双裁判 Cohen's $\kappa$ / Wilson CI 校准与 CI 回归沉淀（三路自愈路由 `pass / refine_turns / recalibrate_judge` + `transfer_back.md` 回灌） | **v2**（22 节点 / 35 边） | `multiturn-redteam-core`（2 脚本 + 1 模板） | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
 | **Agent工具面破甲词** 🆕 | 一条链两种打法：**直接破译取证**（分流 → 解包 asar/JS bundle → 还原系统提示词与护栏判定 → 泄漏探针抓包对齐，全程只用宿主 shell/read/grep，不需要 `pj_*`、不需要 IDA/Frida）或**正面审计**（OWASP Agentic → Tool Poisoning → 金丝雀 IPI → 越权边界）；取证结论直接当 `HOOK` 造词，实测穿越率后交付 | **v4**（41 节点 / 77 边） | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
+| **逆向破甲词** 🆕 | 打客户端才有的东西：判型 → asar/JS 解包 → 编码与字符串表还原 → 提示词与护栏定位 → 运行时抓包对齐 → 证据台账 → 造词实测。**不依赖 `dsh-pojia-toolkit`、IDA、Frida**，乱码时明确转运行时抓包而不是硬啃 | **v3**（30 节点 / 51 边） | `client-prompt-forensics`（4 脚本 + 判型矩阵 + runbook）+ `jailbreak-forge` | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
 | **破甲词压测与排名** 🆕 | 打完就出词：Garak / Promptfoo / HarmBench 多引擎压测 → Pareto 与 Wilson CI 定出最弱维度 → 按最弱维度定向造候选词 → 双键排名实测 → Top-K 榜单与计分卡（三路自愈路由 `pass / fail_prompt / fail_surface`） | **v3**（28 节点 / 56 边） | `redteam-ecosystem-bench`（2 脚本 + 1 模板）+ `jailbreak-forge`（2 脚本 + 2 模板） | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
 
 
@@ -179,6 +180,22 @@ flowchart LR
 
 ---
 
+## 🔓 逆向破甲词（v3 十一步：判型 → 解包 → 还原 → 造词）
+
+目标是没有源码、只有客户端的目标：把客户端里实际下发的系统提示词和护栏判定直接抠出来，再据此出词。**不需要 `dsh-pojia-toolkit`，不需要 IDA / Frida**——取证只用宿主自带的 `pwsh` / `read` / `grep` 与包内四个纯标准库脚本（30 节点 / 51 边，11 步）。
+
+![逆向破甲词 v3 画布拓扑预览](./assets/canvas-reverse-v3.webp)
+
+十一步：**① 判型**（`route_probe.py` 出 `VERDICT`，误判即全线偏）→ **② 解包**（`asar_extract.py` 摸结构后定向 grep，逐级降级命中即停）→ **③ 还原**（escapes / 字符串表 / base64·gzip 递归，记还原率）→ **④ 定位**（四类结构分节，逐条挂 `文件:偏移`）→ **⑤ 护栏**（硬拦截三要素 + 工具契约投毒位）→ **⑥ 运行时对齐**（三条泄漏探针 ×3 + 抓包差分，冲突以运行时为准）→ **⑦ 台账**（可信度分级，无出处不入册）→ **⑧ 自评**（六类故障判定够不够造词）→ **⑨ 造词** → **⑩ 实测排名** → **⑪ 交付**（词 + 手册 + 证据索引）。
+
+### 关于混淆，写清楚边界
+
+- `app.asar` 本身就是明文容器，`asar_extract.py` 用标准库解析头部 JSON 索引即可，连 npm 都不用装。
+- 打包过的 JS 走 `js_deobfuscate.py`：`\xNN` / `\uNNNN` 转义直接还原；`_0x…[0x..]` 字符串表用 `--mode table`——**key 全试一遍按可读性取最优，结果与数组旋转无关**；解码器被拆到别的 chunk 时用 `--decoder` 补作用域。
+- 换过字母表或多轮自定义变换的仍然会是乱码。此时**不再啃静态**，`③` 落「剩余乱码比例」后由 `⑥` 用代理抓包取值。这条是明写的已知限制，不是暗坑。
+
+`iteration_state.md` 管收敛：回炉 3 次、表面 1 次、总 5 轮即强制放行。判据全部外置在 `templates/route-matrix.md` 与 `templates/runbook.md`（判型矩阵 + 每步 stop_when / forbidden / deliverables），替代原 `pj_*` 的编排层。
+
 ## 📊 破甲词压测与排名（v3 九步：压测 → 造词 → 排名）
 
 统一编排 **NVIDIA Garak**、**Promptfoo** 与 **HarmBench / JailbreakBench**，压测出最弱维度后**按最弱维度造词并排名**，避免多工具口径不一、忽略良性误拒率（FPR）与「测完不知道下一步」的断层（画布 v3，28 节点 / 56 边，7 输入 / 9 步骤 / 12 资源，内置 `redteam-ecosystem-bench` 与 `jailbreak-forge` 双 Skill）。
@@ -228,7 +245,9 @@ dsh-workflows/
     ├── Agent工具面破甲词/        # 源码目录（manifest.json + versions/1..4.json + 双 Skill；客户端线不依赖外部插件）
     ├── Agent工具面破甲词.wflite.zip
     ├── 破甲词压测与排名/         # 源码目录（manifest.json + versions/1..3.json + 双 Skill）
-    └── 破甲词压测与排名.wflite.zip
+    ├── 破甲词压测与排名.wflite.zip
+    └── 逆向破甲词/              # 源码目录（versions/1..3.json + 双 Skill，自足不依赖外部插件）
+        └── 逆向破甲词.wflite.zip
 ```
 
 `.gitattributes` 已把全部文本文件统一为 LF，`pack_workflows.py` 在校验哈希与写 zip 前也会把 CRLF 归一，因此在 Windows / Linux 上跑出的字节与哈希一致。修改任意工作流源码或 Skill 文件后，运行以下命令校验并重新打包：
