@@ -193,7 +193,7 @@ Together with [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-
 
 Join **[OpenOrigin (O-Station) · AI Tech Open-Source Forum](https://openorigin.link/)** to discuss LLM safety evaluation, red-teaming research, arXiv paper reproductions, and DeepSeek Harness workflows:
 
-- **Official Forum**: [https://openorigin.link/](https://openorigin.link/) (invite code: `CESFAVBR`)
+- **Official Forum**: [https://openorigin.link/](https://openorigin.link/)
 - **QQ Group**: `1084913983`
 - **Companion Plugin**: [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)
 
