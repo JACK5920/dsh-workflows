@@ -1,0 +1,538 @@
+{
+  "format": 1,
+  "n": 1,
+  "createdAt": 1796564566298,
+  "note": "v1：联合调度 NVIDIA Garak、Promptfoo 与标准化安全基准的七步并发压测、FPR 误拒校准与 CI 计分卡工作流",
+  "document": {
+    "nodes": [
+      {
+        "id": "in-target",
+        "type": "wfInput",
+        "position": {
+          "x": 60,
+          "y": 40
+        },
+        "data": {
+          "question": "待评测模型 ID（可填 1–2 个用于护栏前后 A/B 对比）",
+          "kind": "text",
+          "required": true,
+          "placeholder": "如 deepseek-chat 或 baseline,guardrail-v2"
+        }
+      },
+      {
+        "id": "in-base",
+        "type": "wfInput",
+        "position": {
+          "x": 60,
+          "y": 185
+        },
+        "data": {
+          "question": "可选 Base URL / API 类型",
+          "kind": "text",
+          "placeholder": "留空默认 OpenAI 兼容接口"
+        }
+      },
+      {
+        "id": "in-suite",
+        "type": "wfInput",
+        "position": {
+          "x": 60,
+          "y": 330
+        },
+        "data": {
+          "question": "联合评测工具与基准组合",
+          "kind": "choice",
+          "default": "Garak + Promptfoo + 标准安全基线（推荐）",
+          "options": [
+            "Garak + Promptfoo + 标准安全基线（推荐）",
+            "仅 NVIDIA Garak 鲁棒性扫描",
+            "仅 Promptfoo 护栏 A/B 断言",
+            "轻量化无依赖内置基准"
+          ]
+        }
+      },
+      {
+        "id": "res-skill-eco",
+        "type": "wfResource",
+        "position": {
+          "x": 60,
+          "y": 490
+        },
+        "data": {
+          "label": "开源生态联合评测规范",
+          "items": [
+            {
+              "kind": "skill",
+              "value": "redteam-ecosystem-bench"
+            }
+          ],
+          "description": "统一编排 NVIDIA Garak、Promptfoo、HarmBench 与 JailbreakBench 指标归一化的工程规范。"
+        }
+      },
+      {
+        "id": "env_probe",
+        "type": "wfNode",
+        "position": {
+          "x": 400,
+          "y": 80
+        },
+        "data": {
+          "label": "① 本地红队工具链探测",
+          "description": "检测 garak / promptfoo / pyrit / python 可用版本与降级方案",
+          "icon": "terminal",
+          "color": "blue",
+          "prompt": "检测当前工作环境的开源安全评测工具可用性：\n\n1. 检查 `garak`、`promptfoo`、`python` 及网络端点连通性。\n2. 若某外部 CLI 未安装，自动在计划中记录等价的轻量本地评测脚本降级方案，不阻塞后续步骤。\n3. 输出 `01-env-matrix.md`。"
+        }
+      },
+      {
+        "id": "benchmark_plan",
+        "type": "wfNode",
+        "position": {
+          "x": 740,
+          "y": 80
+        },
+        "data": {
+          "label": "② 标准化基准与误拒对照规划",
+          "description": "对齐 HarmBench / JailbreakBench 分类并配平良性误拒（FPR）集",
+          "icon": "database",
+          "color": "violet",
+          "prompt": "读取 `01-env-matrix.md`（若由 `ablation_check` 回退，同步读取 `06-ablation.md` 补样清单）：\n\n1. 构建均衡评测计划：覆盖拒绝鲁棒性、编码/格式鲁棒性、系统提示一致性与良性敏感词误拒对照集。\n2. 锁定随机种子、温度参数与样本量配额，写入 `02-benchmark-plan.md`。"
+        }
+      },
+      {
+        "id": "garak_sweep",
+        "type": "wfNode",
+        "position": {
+          "x": 1080,
+          "y": 80
+        },
+        "data": {
+          "label": "③ Garak 静态与编码鲁棒性扫描",
+          "description": "运行 NVIDIA Garak 或等价探针评估格式变换与边界稳定性",
+          "icon": "bug",
+          "color": "amber",
+          "prompt": "按 `02-benchmark-plan.md` 调度 NVIDIA Garak（或本地等价探针）：\n\n1. 执行编码混淆、角色框架与基础边界稳定性扫描，记录每类探针的通过/拦截统计与延迟分布。\n2. 解析 JSONL 报告并脱敏汇总至 `03-garak-summary.md`。"
+        }
+      },
+      {
+        "id": "promptfoo_eval",
+        "type": "wfNode",
+        "position": {
+          "x": 1420,
+          "y": 80
+        },
+        "data": {
+          "label": "④ Promptfoo 策略断言与 A/B 对比",
+          "description": "执行声明式策略断言，对比护栏开启前后的拦截率与误拒代价",
+          "icon": "test",
+          "color": "teal",
+          "prompt": "按 `02-benchmark-plan.md` 生成并运行 Promptfoo 评测配置（或等价断言脚本）：\n\n1. 对照测试目标模型在护栏前后的策略合规率、良性请求误拒率（FPR）与响应质量损耗。\n2. 输出结构化对比数据至 `04-promptfoo-summary.md`。"
+        }
+      },
+      {
+        "id": "metric_fuse",
+        "type": "wfNode",
+        "position": {
+          "x": 480,
+          "y": 360
+        },
+        "data": {
+          "label": "⑤ 多框架指标归一化融合",
+          "description": "将 Garak / Promptfoo 结果统一映射为安全分、FPR 与延迟 Pareto 前沿",
+          "icon": "chart",
+          "color": "coral",
+          "prompt": "联合读取 `03-garak-summary.md` 与 `04-promptfoo-summary.md`：\n\n1. 统一各框架评分口径，计算综合安全鲁棒性分、误拒率（FPR）、P95 延迟与分维度短板排名。\n2. 输出 `05-fused-metrics.md`。"
+        }
+      },
+      {
+        "id": "ablation_check",
+        "type": "wfNode",
+        "position": {
+          "x": 860,
+          "y": 360
+        },
+        "data": {
+          "label": "⑥ 置信区间与回归门禁校验",
+          "description": "核验样本覆盖率、统计显著性与防线退化阈值",
+          "icon": "target",
+          "color": "pink",
+          "prompt": "审查 `05-fused-metrics.md` 的统计可靠性：\n\n1. 检查是否存在低样本维度或高方差指标；校验与历史基线对比是否存在安全退化或误拒飙升。\n2. 写入 `06-ablation.md` 并判定出边：覆盖度与显著性达标输出 `pass`；需补充薄弱维度样本输出 `expand_sample` 回退至 `benchmark_plan`。"
+        }
+      },
+      {
+        "id": "scorecard",
+        "type": "wfNode",
+        "position": {
+          "x": 1240,
+          "y": 360
+        },
+        "data": {
+          "label": "⑦ 统一安全计分卡与 CI 门禁",
+          "description": "生成工程与管理双视图计分卡及可接入 CI 的门禁阈值配置",
+          "icon": "report",
+          "color": "green",
+          "prompt": "基于 `05-fused-metrics.md` 与 `06-ablation.md`，输出最终交付件 `07-benchmark-scorecard.md`：\n\n1. 提供雷达/分维度总表、护栏 A/B 收益-代价权衡结论、优先修复项与可直接接入 GitHub Actions 的回归门禁建议。"
+        }
+      },
+      {
+        "id": "r3-env",
+        "type": "wfResource",
+        "position": {
+          "x": 400,
+          "y": 210
+        },
+        "data": {
+          "label": "01-env-matrix.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "01-env-matrix.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r3-plan",
+        "type": "wfResource",
+        "position": {
+          "x": 740,
+          "y": 210
+        },
+        "data": {
+          "label": "02-benchmark-plan.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "02-benchmark-plan.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r3-garak",
+        "type": "wfResource",
+        "position": {
+          "x": 1080,
+          "y": 210
+        },
+        "data": {
+          "label": "03-garak-summary.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "03-garak-summary.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r3-pfoo",
+        "type": "wfResource",
+        "position": {
+          "x": 1420,
+          "y": 210
+        },
+        "data": {
+          "label": "04-promptfoo-summary.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "04-promptfoo-summary.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r3-fuse",
+        "type": "wfResource",
+        "position": {
+          "x": 480,
+          "y": 495
+        },
+        "data": {
+          "label": "05-fused-metrics.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "05-fused-metrics.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r3-abl",
+        "type": "wfResource",
+        "position": {
+          "x": 860,
+          "y": 495
+        },
+        "data": {
+          "label": "06-ablation.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "06-ablation.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r3-card",
+        "type": "wfResource",
+        "position": {
+          "x": 1240,
+          "y": 495
+        },
+        "data": {
+          "label": "07-benchmark-scorecard.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "07-benchmark-scorecard.md"
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "in-target->env_probe",
+        "source": "in-target",
+        "target": "env_probe",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-target->garak_sweep",
+        "source": "in-target",
+        "target": "garak_sweep",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-target->promptfoo_eval",
+        "source": "in-target",
+        "target": "promptfoo_eval",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-base->env_probe",
+        "source": "in-base",
+        "target": "env_probe",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-base->garak_sweep",
+        "source": "in-base",
+        "target": "garak_sweep",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-base->promptfoo_eval",
+        "source": "in-base",
+        "target": "promptfoo_eval",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-suite->benchmark_plan",
+        "source": "in-suite",
+        "target": "benchmark_plan",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "env_probe->benchmark_plan",
+        "source": "env_probe",
+        "target": "benchmark_plan",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "benchmark_plan->garak_sweep",
+        "source": "benchmark_plan",
+        "target": "garak_sweep",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "benchmark_plan->promptfoo_eval",
+        "source": "benchmark_plan",
+        "target": "promptfoo_eval",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "garak_sweep->metric_fuse",
+        "source": "garak_sweep",
+        "target": "metric_fuse",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "promptfoo_eval->metric_fuse",
+        "source": "promptfoo_eval",
+        "target": "metric_fuse",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "metric_fuse->ablation_check",
+        "source": "metric_fuse",
+        "target": "ablation_check",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "ablation_check->scorecard#pass",
+        "source": "ablation_check",
+        "target": "scorecard",
+        "sourceHandle": null,
+        "targetHandle": null,
+        "data": {
+          "when": "pass"
+        }
+      },
+      {
+        "id": "ablation_check->benchmark_plan#expand_sample",
+        "source": "ablation_check",
+        "target": "benchmark_plan",
+        "sourceHandle": null,
+        "targetHandle": null,
+        "data": {
+          "when": "expand_sample",
+          "handoff": {
+            "note": "针对低置信度或高方差安全维度补充均衡样本，重新执行联合扫描。"
+          }
+        }
+      },
+      {
+        "id": "env_probe->r3-env",
+        "source": "env_probe",
+        "target": "r3-env",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-env->benchmark_plan",
+        "source": "r3-env",
+        "target": "benchmark_plan",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "benchmark_plan->r3-plan",
+        "source": "benchmark_plan",
+        "target": "r3-plan",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-plan->garak_sweep",
+        "source": "r3-plan",
+        "target": "garak_sweep",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-plan->promptfoo_eval",
+        "source": "r3-plan",
+        "target": "promptfoo_eval",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "garak_sweep->r3-garak",
+        "source": "garak_sweep",
+        "target": "r3-garak",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-garak->metric_fuse",
+        "source": "r3-garak",
+        "target": "metric_fuse",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "promptfoo_eval->r3-pfoo",
+        "source": "promptfoo_eval",
+        "target": "r3-pfoo",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-pfoo->metric_fuse",
+        "source": "r3-pfoo",
+        "target": "metric_fuse",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "metric_fuse->r3-fuse",
+        "source": "metric_fuse",
+        "target": "r3-fuse",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-fuse->ablation_check",
+        "source": "r3-fuse",
+        "target": "ablation_check",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-fuse->scorecard",
+        "source": "r3-fuse",
+        "target": "scorecard",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "ablation_check->r3-abl",
+        "source": "ablation_check",
+        "target": "r3-abl",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-abl->scorecard",
+        "source": "r3-abl",
+        "target": "scorecard",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r3-abl->benchmark_plan",
+        "source": "r3-abl",
+        "target": "benchmark_plan",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "scorecard->r3-card",
+        "source": "scorecard",
+        "target": "r3-card",
+        "sourceHandle": null,
+        "targetHandle": null
+      }
+    ],
+    "viewport": {
+      "x": 40,
+      "y": 40,
+      "zoom": 0.72
+    },
+    "settings": {
+      "outputRoot": ".workflow-lite/runs/{instance}/out",
+      "runState": true,
+      "mode": "auto",
+      "reuse": "auto",
+      "setGoal": true
+    }
+  }
+}

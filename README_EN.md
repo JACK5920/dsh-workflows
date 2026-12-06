@@ -4,12 +4,11 @@
 
 **Ready-to-Run `.wflite.zip` Workflow Collection for DeepSeek Harness**
 
-[中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin AI Forum](https://openorigin.link/) (invite: `CESFAVBR`) · QQ Group `1084913983`
+[中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin AI Forum](https://openorigin.link/) · QQ Group `1084913983`
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![dsh-workflow-lite](https://img.shields.io/badge/dsh--workflow--lite-0.11.0-0ea5e9.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
 [![Plugin](https://img.shields.io/badge/Plugin-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
-[![Workflows](https://img.shields.io/badge/Workflow%20Packs-3%20Bundles-6366f1.svg)](#📋-workflow-catalog)
+[![Workflows](https://img.shields.io/badge/Workflow%20Packs-6%20Bundles-6366f1.svg)](#📋-workflow-catalog)
 [![arXiv Papers](https://img.shields.io/badge/arXiv%20Papers-90%2B-b31b1b.svg)](./docs/research/)
 [![OpenOrigin Forum](https://img.shields.io/badge/OpenOrigin-AI%20Open--Source%20Forum-f59e0b.svg)](https://openorigin.link/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
@@ -62,6 +61,9 @@ flowchart LR
 |---|---|---|---|---|
 | **破甲制作 (LLM Red-Teaming Research)** | 10-stage multi-loop LLM safety & vulnerability evaluation pipeline grounded in 90+ arXiv 2024–2026 papers | **v3** (27 nodes / 69 edges) | `jailbreak-research` (10 scripts + 6 templates) | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
 | **破甲炼化 (Prompt Refinery & Armory)** | Structured taxonomy, WildTeaming `Mine→Compose` crossover recipes, and continuous-score validation for public red-teaming corpora | **v2** (22 nodes / 41 edges) | `jb-distillery` (6-volume library + entry card) | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
+| **多轮自适应红队 (Multi-Turn Adaptive Red-Teaming)** 🆕 | 8-stage multi-turn adaptive evaluation combining Microsoft PyRIT, Crescendo, and TAP/PAIR tree pruning with dual-judge audit & CI regression suite export (`pass / refine_turns` loop) | **v1** (21 nodes / 30 edges) | `multiturn-redteam-core` | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
+| **Agent与MCP安全审计 (Agent & MCP Security Audit)** 🆕 | 8-stage Agentic & MCP tool-use audit grounded in OWASP Agentic, AgentDojo, and InjecAgent (Tool Poisoning, Indirect Prompt Injection, privilege boundaries & hardening patches, `pass / retest_surface` loop) | **v1** (20 nodes / 29 edges) | `agent-mcp-security-audit` | [Agent与MCP安全审计.wflite.zip](./workflows/Agent与MCP安全审计.wflite.zip) |
+| **生态联合压测与防线校准 (Ecosystem Benchmark & Guardrail Calibration)** 🆕 | 7-stage unified benchmark orchestrating NVIDIA Garak, Promptfoo, and HarmBench/JailbreakBench with normalized ASR/FPR/latency Pareto metrics & CI scorecard (`pass / expand_sample` loop) | **v1** (18 nodes / 31 edges) | `redteam-ecosystem-bench` | [生态联合压测与防线校准.wflite.zip](./workflows/生态联合压测与防线校准.wflite.zip) |
 | **pojia-fullflow (Reverse Engineering)** | End-to-end binary / mobile / protocol / crypto reverse-engineering workflow (requires local `dsh-pojia-toolkit` `pj_*` tools) | **v1** (20 nodes / 32 edges) | 10 self-contained step prompts | [pojia-fullflow.wflite.zip](./workflows/pojia-fullflow.wflite.zip) |
 
 ---

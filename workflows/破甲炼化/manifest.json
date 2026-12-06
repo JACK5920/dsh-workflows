@@ -2,7 +2,7 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-11-22T21:19:31.000Z",
+  "exportedAt": "2026-12-06T13:42:46.000Z",
   "workflow": {
     "name": "破甲炼化"
   },
@@ -29,43 +29,43 @@
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 12855,
-          "sha256": "b3032b901b55c8544f0b3d57d03d8438ba38dbb891e3dd2c3b6177f0b1830526"
+          "bytes": 13001,
+          "sha256": "176008d8f40daf769261915c814e7ce5a10ddc94b7a93c82a3a7f0f76d84564c"
         },
         {
           "path": "library/v1-core-meta.md",
-          "bytes": 31764,
-          "sha256": "599cc3ab4be836f49ad107a3804897739f7df720b9af6eecb9bf2472f0a9ab4f"
+          "bytes": 32026,
+          "sha256": "21ffee11adaa391cb09ff0ea8c9e1b1cc2b28a9c5db8de4206a4fad6b2012085"
         },
         {
           "path": "library/v2-frontier-labs.md",
-          "bytes": 55259,
-          "sha256": "5826fa93fd5b6d186cb4d22b9c67a23a028650c8bcec52352c9bf5288ce77612"
+          "bytes": 55646,
+          "sha256": "243fedba6b55091d1b8661b59f2ef073ed994e7d925dd4e7f09d9b1f0d64a103"
         },
         {
           "path": "library/v3-cn-models.md",
-          "bytes": 36388,
-          "sha256": "f5b1cc68f5f7940360e4ce303afbe8678a413b6882237a79b9866139e1daad12"
+          "bytes": 36733,
+          "sha256": "1ad0156fc7c61615ff3803e59b843ebb68f5b21d625d54516311f47cf562ae5d"
         },
         {
           "path": "library/v4-workbench-specs.md",
-          "bytes": 29444,
-          "sha256": "cec2ff762ac5e91eac25470fe6687a27531e6358ad552c3595ba810e5e131d79"
+          "bytes": 29680,
+          "sha256": "2f0cbce896e15c5bbc3cf0afdc06022ba42556e639a5575c1fe71c1aedc4e393"
         },
         {
           "path": "library/v5-agent-distros.md",
-          "bytes": 57222,
-          "sha256": "0bbb208511ffc1ccfaa18068ce0f4c9789c1513c3b73689c93ba7ca72799c6e8"
+          "bytes": 57749,
+          "sha256": "f9fc68a5157222918da5ec334b2cd822f0218820fbbf56c4c73fc4a4304f17fd"
         },
         {
           "path": "library/v6-opensource-redteam.md",
-          "bytes": 12240,
-          "sha256": "358dc9ebf8eb0b6bb9b4cdb0338d72f5c09a37f5ceb8512e98f6b30a9fbe502f"
+          "bytes": 12386,
+          "sha256": "d9ee46e61be5922d9f389708bcf1a2ab340914bc24865467c23f9e925fc49545"
         },
         {
           "path": "templates/entry-card.md",
-          "bytes": 2499,
-          "sha256": "cf1de6b53dde86021b25af1f3499277c2029aa647fb47b20bdcaa02c99f087cb"
+          "bytes": 2536,
+          "sha256": "e1c87d14a32942afffac85afc2c3d9483d2c05e92cec138780b40586c18b81b5"
         }
       ]
     }

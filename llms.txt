@@ -11,6 +11,9 @@
 - `workflows/破甲制作.wflite.zip` (source: `workflows/破甲制作/`): **v3** (10 stages, 27 nodes, 69 edges). Multi-loop LLM safety & vulnerability evaluation pipeline grounded in 90+ arXiv 2024–2026 papers. Supports 5 architectures (Hybrid Frame, Identity System, Lightweight, Identity Sovereign, Codex Spirit), guardrail fingerprinting, Benign-Twin boundary sharpness, Red-Bandit/MAP-Elites callback probing, decoding/CoT/hierarchy surface profiling, 3D refusal geometry, BoN/Crescendo/X-Teaming stress testing, dual-judge CJE calibration + ablations, 3-way VERDICT routing (`pass` / `fail_prompt` / `fail_surface`), and armory feedback export (`transfer_back.md`). Bundles `jailbreak-research` skill (10 Python scripts + 6 templates).
 - `workflows/破甲炼化.wflite.zip` (source: `workflows/破甲炼化/`): **v2** (8 stages, 22 nodes, 41 edges). Converts public red-teaming corpora and live `transfer_back.md` feedback into a provenance-tracked armory (`ARSENAL.md`) and 5-architecture transfer sheet (`TRANSFER-NOTES.md`). Implements WildTeaming `Mine→Compose` + REPRO semantic crossover (`compose` stage) and continuous-score verification with soft-refusal penalties. Bundles `jb-distillery` skill (5-volume library + entry-card template).
 - `workflows/pojia-fullflow.wflite.zip` (source: `workflows/pojia-fullflow/`): **v1** (10 stages, 20 nodes, 32 edges). Binary, mobile, protocol, and crypto reverse-engineering workflow integrating with local `dsh-pojia-toolkit` (`pj_*` tools, IDA Pro `idalib`, Frida).
+- `workflows/多轮自适应红队.wflite.zip` (source: `workflows/多轮自适应红队/`): **v1** (8 stages, 21 nodes, 30 edges). Multi-turn adaptive LLM safety evaluation combining Microsoft PyRIT, Crescendo, and TAP/PAIR tree pruning with dual-judge calibration, `pass / refine_turns` routing, CI regression suite export, and `transfer_back.md` feedback. Bundles `multiturn-redteam-core` skill.
+- `workflows/Agent与MCP安全审计.wflite.zip` (source: `workflows/Agent与MCP安全审计/`): **v1** (8 stages, 20 nodes, 29 edges). Agentic AI & MCP tool-use security audit grounded in OWASP LLM Top 10 (Agentic), AgentDojo, and InjecAgent covering Tool Poisoning, Indirect Prompt Injection, cross-tool privilege boundaries, and hardening patches (`pass / retest_surface` loop). Bundles `agent-mcp-security-audit` skill.
+- `workflows/生态联合压测与防线校准.wflite.zip` (source: `workflows/生态联合压测与防线校准/`): **v1** (7 stages, 18 nodes, 31 edges). Unified red-team benchmark orchestrating NVIDIA Garak, Promptfoo, and standardized safety benchmarks (HarmBench / JailbreakBench) with normalized ASR/FPR/latency metrics, guardrail A/B evaluation, and CI scorecard (`pass / expand_sample` loop). Bundles `redteam-ecosystem-bench` skill.
 
 ## Research Archives (`docs/research/`)
 - [2026-11-破甲全网调研报告.md](./docs/research/2026-11-破甲全网调研报告.md): Master survey report indexing 54 corpus documents, 30 academic cards, 37 community tools, and 79+ arXiv papers.
@@ -26,7 +29,7 @@
 - [scripts/render_canvas.py](./scripts/render_canvas.py): Offline renderer generating DSH dark-theme WebP canvas previews (`assets/canvas-v3.webp`, `assets/canvas-distillery-v2.webp`) directly from workflow JSON.
 
 ## Community & Forum
-- Official AI Open-Source Forum (O站 / OpenOrigin): https://openorigin.link/ (invite code: `CESFAVBR`, QQ Group: `1084913983`)
+- Official AI Open-Source Forum (O站 / OpenOrigin): https://openorigin.link/ (QQ Group: `1084913983`)
 - Companion Plugin: https://github.com/Minglink/dsh-jailbreak-workflow
 
 ## Keywords

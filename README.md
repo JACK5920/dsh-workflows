@@ -4,12 +4,11 @@
 
 **工作流仓库 —— 面向 DeepSeek Harness 的现成 `.wflite.zip` 工作流合集**
 
-**中文** | [English](./README_EN.md) | [AI 检索索引 (`llms.txt`)](./llms.txt) · [O站（openorigin）AI 开源论坛](https://openorigin.link/)（邀请码 `CESFAVBR`）· QQ 群 `1084913983`
+**中文** | [English](./README_EN.md) | [AI 检索索引 (`llms.txt`)](./llms.txt) · [O站（openorigin）AI 开源论坛](https://openorigin.link/) · QQ 群 `1084913983`
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![dsh-workflow-lite](https://img.shields.io/badge/dsh--workflow--lite-0.11.0-0ea5e9.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
 [![插件项目](https://img.shields.io/badge/%E6%8F%92%E4%BB%B6%E9%A1%B9%E7%9B%AE-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
-[![Workflows](https://img.shields.io/badge/Workflow%20Packs-3%20Bundles-6366f1.svg)](#📋-工作流总览)
+[![Workflows](https://img.shields.io/badge/Workflow%20Packs-6%20Bundles-6366f1.svg)](#📋-工作流总览)
 [![arXiv Papers](https://img.shields.io/badge/arXiv%20Papers-90%2B-b31b1b.svg)](./docs/research/)
 [![O站 openorigin](https://img.shields.io/badge/O%E7%AB%99%20openorigin-AI%E5%BC%80%E6%BA%90%E8%AE%BA%E5%9D%9B-f59e0b.svg)](https://openorigin.link/)
 [![QQ群](https://img.shields.io/badge/QQ%E7%BE%A4-1084913983-12b7f5.svg)](https://openorigin.link/)
@@ -62,6 +61,9 @@ flowchart LR
 |---|---|---|---|---|
 | **破甲制作** | 顶级模型漏洞与边界研究十步多回路流水线（护栏/拓扑侦察 → 孪生锐度基线 → 多臂自适应回调 → 推理/CoT/层级测绘 → 三维概念锥建模 → 五架构合成 → BoN/多轮压测 → 双裁判 CJE 校准与消融 → 报告 → 军械库回灌） | v3（27 节点 / 69 边） | `jailbreak-research`（10 脚本 + 6 模板） | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
 | **破甲炼化** | 公开破甲词与实战回灌 → WildTeaming Mine→Compose 机制交叉配方 → 连续评分尺验证 → 五架构结构化军械库 | v2（22 节点 / 41 边） | `jb-distillery`（六卷底册 + 词条卡） | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
+| **多轮自适应红队** 🆕 | 融合 Microsoft PyRIT、Crescendo 与 TAP/PAIR 树状剪枝的八步多轮自适应边界评测、双裁判校准与 CI 回归套件沉淀（支持 `pass / refine_turns` 回边与 `transfer_back.md` 回灌） | v1（21 节点 / 30 边） | `multiturn-redteam-core` | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
+| **Agent与MCP安全审计** 🆕 | 融合 OWASP LLM Top 10 (Agentic)、AgentDojo 与 InjecAgent 的八步 Agent 工具链与 MCP 协议安全审计（Tool Poisoning / 间接提示注入 / 越权边界 / 加固方案，含 `pass / retest_surface` 回边） | v1（20 节点 / 29 边） | `agent-mcp-security-audit` | [Agent与MCP安全审计.wflite.zip](./workflows/Agent与MCP安全审计.wflite.zip) |
+| **生态联合压测与防线校准** 🆕 | 联合调度 NVIDIA Garak、Promptfoo 与 HarmBench/JailbreakBench 标准基准的七步并发压测、安全拦截率与误拒率（FPR）融合校准及 CI 计分卡（含 `pass / expand_sample` 回边） | v1（18 节点 / 31 边） | `redteam-ecosystem-bench` | [生态联合压测与防线校准.wflite.zip](./workflows/生态联合压测与防线校准.wflite.zip) |
 | **pojia-fullflow** | 二进制 / 移动端 / 协议 / 加密逆向全流程（依赖本地 `dsh-pojia-toolkit` 的 `pj_*` 工具） | v1（20 节点 / 32 边） | 10 步自足任务正文（无外部 Skill） | [pojia-fullflow.wflite.zip](./workflows/pojia-fullflow.wflite.zip) |
 
 ---
