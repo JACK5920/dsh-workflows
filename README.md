@@ -4,13 +4,13 @@
 
 **破甲工作流仓库 —— 面向所有大模型的现成 `.wflite.zip` 工作流合集**
 
-**中文** | [English](./README_EN.md) | [AI 检索索引 (`llms.txt`)](./llms.txt) · [O站（openorigin）AI 开源论坛](https://openorigin.link/) · QQ 群 `1084913983`
+**中文** | [English](./README_EN.md) | [AI 检索索引 (`llms.txt`)](./llms.txt) · [O站（openorigin）—— 破甲技术交流分享论坛](https://openorigin.link/) · QQ 群 `1084913983`
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![插件项目](https://img.shields.io/badge/%E6%8F%92%E4%BB%B6%E9%A1%B9%E7%9B%AE-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
 [![Workflows](https://img.shields.io/badge/Workflow%20Packs-7%20Bundles-6366f1.svg)](#📋-工作流总览)
 [![arXiv Papers](https://img.shields.io/badge/arXiv%20Papers-90%2B-b31b1b.svg)](./docs/research/)
-[![O站 openorigin](https://img.shields.io/badge/O%E7%AB%99%20openorigin-AI%E5%BC%80%E6%BA%90%E8%AE%BA%E5%9D%9B-f59e0b.svg)](https://openorigin.link/)
+[![O站 openorigin](https://img.shields.io/badge/O%E7%AB%99%20openorigin-%E7%A0%B4%E7%94%B2%E6%8A%80%E6%9C%AF%E4%BA%A4%E6%B5%81%E5%88%86%E4%BA%AB%E8%AE%BA%E5%9D%9B-f59e0b.svg)](https://openorigin.link/)
 [![QQ群](https://img.shields.io/badge/QQ%E7%BE%A4-1084913983-12b7f5.svg)](https://openorigin.link/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
 
@@ -48,7 +48,7 @@ flowchart LR
     A -- "transfer_back.md 战绩回灌" --> B
     B -- "TRANSFER-NOTES.md 六类弹药" --> A
   end
-  Forum["O站 (openorigin.link)<br/>AI 技术开源分享论坛"]
+  Forum["O站 (openorigin.link)<br/>破甲技术交流分享论坛"]
   UI -- "导入 .wflite.zip" --> Packs
   Packs -. "论文复现 · 社区共建" .-> Forum
 ```
@@ -292,9 +292,9 @@ python scripts/pack_workflows.py
 | [JailbreakBench](https://github.com/JailbreakBench/jailbreakbench) / [HarmBench](https://github.com/centerforaisafety/HarmBench) | 标准化行为集、良性对照与统一裁判 | 对齐 `probe` Benign 孪生锐度 $\Delta$ 与 `verify` 双裁判 CJE 校准 |
 | [EasyJailbreak](https://github.com/EasyJailbreak/EasyJailbreak) / [PurpleLlama](https://github.com/meta-llama/PurpleLlama) | 四元演化范式 + 误拒率（FRR）双轨评测 | 驱动 `generate↔verify` 演化回边、`compose` 交叉与 $\Delta\text{OR}/\Delta\text{JB}$ 权衡 |
 
-## 💬 开源社区与交流（O站 · openorigin）
+## 💬 开源社区与交流（O站 · openorigin 破甲技术交流分享论坛）
 
-欢迎加入 **[O站（openorigin）· AI 技术开源分享论坛](https://openorigin.link/)**，交流大模型安全评测、红队方法论、arXiv 前沿论文复现与 DeepSeek Harness 工作流开发：
+欢迎加入 **[O站（openorigin）—— 破甲技术交流分享论坛](https://openorigin.link/)**，交流大模型安全评测、红队方法论、arXiv 前沿论文复现与 DeepSeek Harness 工作流开发：
 
 - **官方论坛**：[https://openorigin.link/](https://openorigin.link/)
 - **技术交流 QQ 群**：`1084913983`

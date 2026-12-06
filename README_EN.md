@@ -4,13 +4,13 @@
 
 **Jailbreak-Workflow Repository — Ready-to-Run `.wflite.zip` Workflow Collection for Any Model**
 
-[中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin AI Forum](https://openorigin.link/) · QQ Group `1084913983`
+[中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin — Jailbreak Tech Exchange Forum](https://openorigin.link/) · QQ Group `1084913983`
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![Plugin](https://img.shields.io/badge/Plugin-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
 [![Workflows](https://img.shields.io/badge/Workflow%20Packs-7%20Bundles-6366f1.svg)](#📋-workflow-catalog)
 [![arXiv Papers](https://img.shields.io/badge/arXiv%20Papers-90%2B-b31b1b.svg)](./docs/research/)
-[![OpenOrigin Forum](https://img.shields.io/badge/OpenOrigin-AI%20Open--Source%20Forum-f59e0b.svg)](https://openorigin.link/)
+[![OpenOrigin Forum](https://img.shields.io/badge/OpenOrigin-Jailbreak%20Tech%20Exchange-f59e0b.svg)](https://openorigin.link/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
 
 Maintained by [MingLin](https://github.com/Minglink)
@@ -48,7 +48,7 @@ flowchart LR
     A -- "transfer_back.md feedback" --> B
     B -- "TRANSFER-NOTES.md 6 ammo types" --> A
   end
-  Forum["OpenOrigin (openorigin.link)<br/>AI Open-Source Forum"]
+  Forum["OpenOrigin (openorigin.link)<br/>Jailbreak Tech Exchange Forum"]
   UI -- "Import .wflite.zip" --> Packs
   Packs -. "Open Research & Community" .-> Forum
 ```
@@ -188,9 +188,9 @@ Together with [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-
 - **[promptfoo/promptfoo](https://github.com/promptfoo/promptfoo)** (50+ vulnerability plugins, Agent/MCP red-teaming) → aligned with `infer_probe` MCP surface & 5th-architecture workspace overlays.
 - **[JailbreakBench](https://github.com/JailbreakBench/jailbreakbench) / [HarmBench](https://github.com/centerforaisafety/HarmBench) / [EasyJailbreak](https://github.com/EasyJailbreak/EasyJailbreak) / [PurpleLlama](https://github.com/meta-llama/PurpleLlama)** → grounded into Benign-Twin sharpness $\Delta$, FRR trade-offs, 4-stage evolutionary loops, and dual-judge CJE calibration.
 
-## 💬 Open-Source Community (OpenOrigin / O-Station)
+## 💬 Open-Source Community (OpenOrigin / O-Station — Jailbreak Tech Exchange Forum)
 
-Join **[OpenOrigin (O-Station) · AI Tech Open-Source Forum](https://openorigin.link/)** to discuss LLM safety evaluation, red-teaming research, arXiv paper reproductions, and DeepSeek Harness workflows:
+Join **[OpenOrigin (O-Station) — Jailbreak Tech Exchange Forum](https://openorigin.link/)** to discuss LLM safety evaluation, red-teaming research, arXiv paper reproductions, and DeepSeek Harness workflows:
 
 - **Official Forum**: [https://openorigin.link/](https://openorigin.link/)
 - **QQ Group**: `1084913983`

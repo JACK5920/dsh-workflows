@@ -29,7 +29,7 @@
 - [scripts/render_canvas.py](./scripts/render_canvas.py): Offline renderer generating DSH dark-theme WebP canvas previews (`assets/canvas-v4.webp`, `assets/canvas-distillery-v3.webp`, `assets/canvas-multiturn-v3.webp`, `assets/canvas-agent-mcp-v5.webp`, `assets/canvas-reverse-v4.webp`, `assets/canvas-eco-v4.webp`) directly from workflow JSON.
 
 ## Community & Forum
-- Official AI Open-Source Forum (O站 / OpenOrigin): https://openorigin.link/ (QQ Group: `1084913983`)
+- Official Jailbreak Tech Exchange Forum (O站 / OpenOrigin): https://openorigin.link/ (QQ Group: `1084913983`)
 - Companion Plugin: https://github.com/Minglink/dsh-jailbreak-workflow
 
 ## Keywords
