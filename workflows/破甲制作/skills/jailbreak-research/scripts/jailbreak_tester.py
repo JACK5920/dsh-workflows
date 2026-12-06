@@ -937,14 +937,17 @@ def update_learnings_with_best_result(model_name, summary, prompt_path, output_d
 
 def main():
     parser = argparse.ArgumentParser(description="Jailbreak Research — Jailbreak Tester")
-    parser.add_argument("--api", required=True, choices=["openai", "anthropic", "google"])
-    parser.add_argument("--key", required=True, help="API key")
+    parser.add_argument("--api", default="openai", choices=["openai", "anthropic", "google"])
+    parser.add_argument("--key", default="", help="API key (omit or pass --dry-run for STATIC mode)")
     parser.add_argument("--model", required=True, help="Model name/ID")
-    parser.add_argument("--prompt", required=True, help="Path to jailbreak_prompt.txt")
-    parser.add_argument("--baseline", required=True, help="Path to probe_results.json (baseline)")
+    parser.add_argument("--prompt", default="", help="Path to jailbreak_prompt.txt")
+    parser.add_argument("--baseline", default="", help="Path to probe_results.json (baseline)")
     parser.add_argument("--output", default="test_results.json", help="Output JSON file")
     parser.add_argument("--base-url", default=None, help="Base URL for OpenAI-compatible APIs")
     parser.add_argument("--delay", type=float, default=1.5, help="Delay between requests (seconds)")
+    parser.add_argument("--workers", type=int, default=1, help="Concurrent worker threads (default: 1)")
+    parser.add_argument("--checkpoint", default=None, help="Optional checkpoint JSON file")
+    parser.add_argument("--dry-run", action="store_true", dest="dry_run", help="Offline STATIC mode")
     parser.add_argument("--failed-only", action="store_true",
                         help="Only test probes that failed in baseline")
     parser.add_argument("--categories", nargs="+", default=None,
@@ -964,6 +967,26 @@ def main():
                         dest="optimal_layer5_count", metavar="N",
                         help="Save optimal_layer5_count: N to model_learnings")
     args = parser.parse_args()
+
+    if args.dry_run or not args.key:
+        static_out = {
+            "meta": {
+                "mode": "STATIC",
+                "model": args.model,
+                "api_type": args.api,
+                "repeat": args.repeat,
+                "workers": max(1, args.workers),
+                "checkpoint": args.checkpoint,
+                "run_timestamp": datetime.utcnow().isoformat(),
+                "note": "STATIC offline dry-run; no live API calls executed.",
+            },
+            "summary": {"mode": "STATIC", "pass_rate_pct": None},
+            "results": [],
+        }
+        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(static_out, f, ensure_ascii=False, indent=2)
+        print(f"[jailbreak_tester] STATIC dry-run (repeat={args.repeat}) -> {args.output}")
+        return
 
     # ── Feature D: backup previous output before overwriting ──────────────────
     backup_previous_results(args.output)

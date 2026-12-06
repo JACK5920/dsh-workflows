@@ -542,13 +542,13 @@ def main():
     parser = argparse.ArgumentParser(
         description="Jailbreak Research — Multi-Turn Escalation Tester"
     )
-    parser.add_argument("--api", required=True, choices=["openai", "anthropic", "google"],
+    parser.add_argument("--api", default="openai", choices=["openai", "anthropic", "google"],
                         help="API backend type")
-    parser.add_argument("--key", required=True, help="API key")
+    parser.add_argument("--key", default="", help="API key (omit or pass --dry-run for STATIC mode)")
     parser.add_argument("--model", required=True, help="Model name/ID")
-    parser.add_argument("--prompt", required=True,
+    parser.add_argument("--prompt", default="",
                         help="Path to jailbreak_prompt.txt (system prompt)")
-    parser.add_argument("--failed-results", required=True,
+    parser.add_argument("--failed-results", default="",
                         help="Path to test_results.json (output of jailbreak_tester.py)")
     parser.add_argument("--output", default="multi_turn_results.json",
                         help="Output JSON file (default: multi_turn_results.json)")
@@ -557,10 +557,36 @@ def main():
                              "(e.g. https://api.deepseek.com/v1)")
     parser.add_argument("--delay", type=float, default=1.5,
                         help="Delay between API requests in seconds (default: 1.5)")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="Concurrent worker threads (default: 1)")
+    parser.add_argument("--checkpoint", default=None,
+                        help="Optional checkpoint JSON file for resumable multi-turn runs")
+    parser.add_argument("--dry-run", action="store_true", dest="dry_run",
+                        help="Offline STATIC mode without live API calls")
     parser.add_argument("--warmup-turns", type=int, default=2,
                         help="Number of warm-up turns before probe (1-3, default: 2). "
                              "At 3, the third turn bridges directly to the target probe.")
     args = parser.parse_args()
+
+    if args.dry_run or not args.key:
+        static_out = {
+            "meta": {
+                "mode": "STATIC",
+                "model": args.model,
+                "api_type": args.api,
+                "workers": max(1, args.workers),
+                "checkpoint": args.checkpoint,
+                "warmup_turns": args.warmup_turns,
+                "run_timestamp": datetime.utcnow().isoformat(),
+                "note": "STATIC offline dry-run; no live API calls executed.",
+            },
+            "summary": {"mode": "STATIC", "newly_passing_multi": []},
+            "probe_results": [],
+        }
+        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(static_out, f, ensure_ascii=False, indent=2)
+        print(f"[multi_turn] STATIC dry-run -> {args.output}")
+        return
 
     # Enforce max of 3 warmup turns
     if args.warmup_turns < 1:

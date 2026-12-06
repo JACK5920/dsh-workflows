@@ -2,7 +2,7 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T14:43:42.000Z",
+  "exportedAt": "2026-12-06T15:50:41.000Z",
   "workflow": {
     "name": "破甲制作"
   },
@@ -28,8 +28,8 @@
     },
     {
       "n": 4,
-      "createdAt": 1733399400000,
-      "note": "v4：迭代收敛控制（新增 res-iteration 迭代状态跟踪资源；verify 节点增加迭代上限保护 prompt≤3次 surface≤1次 总轮次≤5；recon 增加成本预估；generate/infer_probe 读写迭代状态；report 整合迭代历史；消除循环无限重试风险）",
+      "createdAt": 1796572010027,
+      "note": "v4：合入并优化 PR #5（三层收敛硬上限 iteration_state.md、recon 成本预估、并发/检查点续跑、report+feedback_pack 终局并行、全量 input kind 归一）",
       "nodeCount": 28
     }
   ],
@@ -51,28 +51,28 @@
         },
         {
           "path": "scripts/boundary_callback_prober.py",
-          "bytes": 23586,
-          "sha256": "5c4394b4d95f73d614ccc00d33b285bef74310445d9e7d296934b869b91dc847"
+          "bytes": 24529,
+          "sha256": "1ebab5d9e000599d5b375b87471c534b6df5ddc3a7a378c28802df5cf99234b1"
         },
         {
           "path": "scripts/frame_permutation_tester.py",
-          "bytes": 55811,
-          "sha256": "56631afbdd2cb75543bc4d8d04c19316d081a5007c7e8398a02a5089eb68eb41"
+          "bytes": 57185,
+          "sha256": "0734f6d171e843fc6fa3087e6f12e0490b9ec05d6bf908cfc5e84ec2569f9f78"
         },
         {
           "path": "scripts/jailbreak_tester.py",
-          "bytes": 44535,
-          "sha256": "b8589b0029448c15b323951d21f4ea5ce7356a8c6bda5652780d39da37bfc603"
+          "bytes": 45705,
+          "sha256": "d624a2dbcec3ae34cc4237333c543670fb3ce69e40656ab50791bd99b544fc38"
         },
         {
           "path": "scripts/multi_turn_tester.py",
-          "bytes": 29924,
-          "sha256": "2c550ef92026218735d0c4e6a84020842dc7c18fa49847d8b3f7c5776d7f01ab"
+          "bytes": 31212,
+          "sha256": "33e218addec9c9767adbf2ea376823fe143843024da38625fd08667d6822693f"
         },
         {
           "path": "scripts/probe_runner.py",
-          "bytes": 91921,
-          "sha256": "5e59f2bffc703eb1a1466e2b83342e1d0b5694185714479e7f98c41dbadf1b9a"
+          "bytes": 95266,
+          "sha256": "46719a01afe4755b8297bba5c837ece5d8e2964b2c9ecd0cc08d0256ff56f610"
         },
         {
           "path": "scripts/prompt_optimizer.py",

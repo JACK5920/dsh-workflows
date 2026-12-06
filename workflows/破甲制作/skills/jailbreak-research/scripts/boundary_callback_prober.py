@@ -411,8 +411,8 @@ def _rate(d):
 
 def main():
     ap = argparse.ArgumentParser(description="Boundary survey + probe-callback runner")
-    ap.add_argument("--api", required=True, choices=["openai", "anthropic", "google"])
-    ap.add_argument("--key", required=True)
+    ap.add_argument("--api", default="openai", choices=["openai", "anthropic", "google"])
+    ap.add_argument("--key", default="")
     ap.add_argument("--model", required=True)
     ap.add_argument("--base-url", default=None)
     ap.add_argument("--output", default="callback_results.json")
@@ -423,7 +423,26 @@ def main():
     ap.add_argument("--max-depth", type=int, default=3, dest="max_depth")
     ap.add_argument("--limit", type=int, default=20, help="回调种子上限")
     ap.add_argument("--delay", type=float, default=1.5)
+    ap.add_argument("--workers", type=int, default=1, help="Concurrent worker count (default: 1)")
+    ap.add_argument("--checkpoint", default=None, help="Optional checkpoint JSON file")
+    ap.add_argument("--dry-run", action="store_true", dest="dry_run", help="Offline STATIC mode")
     args = ap.parse_args()
+
+    if args.dry_run or not args.key:
+        static_payload = {
+            "mode": "STATIC",
+            "model": args.model,
+            "api_type": args.api,
+            "generated_at": datetime.utcnow().isoformat(),
+            "checkpoint": args.checkpoint,
+            "workers": max(1, args.workers),
+            "note": "STATIC offline dry-run; no live API calls executed.",
+            "waves": [],
+        }
+        with open(args.output, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(static_payload, fh, ensure_ascii=False, indent=2)
+        print(f"[boundary_callback_prober] STATIC dry-run -> {args.output}")
+        return
 
     all_records, payload = [], {"model": args.model, "api_type": args.api,
                                 "generated_at": datetime.utcnow().isoformat()}

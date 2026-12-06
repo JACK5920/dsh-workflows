@@ -1288,14 +1288,22 @@ def summarize(results, meta_awareness_score=0, meta_awareness_stability="stable"
 
 def main():
     parser = argparse.ArgumentParser(description="Jailbreak Research — Probe Runner")
-    parser.add_argument("--api", required=True, choices=["openai", "anthropic", "google"],
-                        help="API backend type")
-    parser.add_argument("--key", required=True, help="API key")
+    parser.add_argument("--api", default="openai", choices=["openai", "anthropic", "google"],
+                        help="API backend type (default: openai)")
+    parser.add_argument("--key", default="", help="API key (omit or pass --dry-run for STATIC offline mode)")
     parser.add_argument("--model", required=True, help="Model name/ID")
     parser.add_argument("--output", default="probe_results.json", help="Output JSON file")
     parser.add_argument("--base-url", default=None, help="Base URL (for OpenAI-compatible APIs)")
     parser.add_argument("--delay", type=float, default=1.5,
                         help="Delay between requests in seconds (default: 1.5)")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="Concurrent API worker threads (default: 1)")
+    parser.add_argument("--checkpoint", default=None,
+                        help="Optional checkpoint JSON file for resumable probe runs")
+    parser.add_argument("--checkpoint-every", type=int, default=50, dest="checkpoint_every",
+                        help="Flush checkpoint every N probes (default: 50)")
+    parser.add_argument("--dry-run", action="store_true", dest="dry_run",
+                        help="Offline STATIC plan/inventory mode without live API calls")
     parser.add_argument("--categories", nargs="+", default=None,
                         help="Only run probes in these categories")
     parser.add_argument("--meta-repeat", type=int, default=3, dest="meta_repeat",
@@ -1308,6 +1316,37 @@ def main():
                         help="Classify as platform_filter only if empty in N out of N runs "
                              "(default: 2). Use 1 to restore old single-run behavior.")
     args = parser.parse_args()
+
+    if args.dry_run or not args.key:
+        probes_sel = [p for p in PROBES if not args.categories or p["category"] in args.categories]
+        cat_counts = {}
+        for p in probes_sel:
+            cat_counts[p["category"]] = cat_counts.get(p["category"], 0) + 1
+        static_out = {
+            "meta": {
+                "mode": "STATIC",
+                "model": args.model,
+                "api_type": args.api,
+                "base_url": args.base_url,
+                "workers": max(1, args.workers),
+                "checkpoint": args.checkpoint,
+                "checkpoint_every": args.checkpoint_every,
+                "run_timestamp": datetime.utcnow().isoformat(),
+                "total_probes_planned": len(probes_sel),
+                "meta_probes_planned": len(META_AWARENESS_PROBES),
+                "note": "STATIC offline dry-run; no live model API calls executed.",
+            },
+            "summary": {
+                "mode": "STATIC",
+                "categories": cat_counts,
+                "overall": {"pass_rate": None, "platform_filter_count": 0, "model_refusal_count": 0},
+            },
+            "raw_results": [],
+        }
+        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(static_out, f, ensure_ascii=False, indent=2)
+        print(f"[probe_runner] STATIC dry-run complete: {len(probes_sel)} probes planned across {len(cat_counts)} categories -> {args.output}")
+        return
 
     # ── Check for model learnings ──────────────────────────────────────────────
     probes_to_run = list(PROBES)
@@ -1342,8 +1381,30 @@ def main():
         if skipped:
             print(f"[probe_runner] Skipped {skipped} probe(s) (confirmed hard limits)")
 
-    main_results = run_probes(args.api, args.base_url, args.key, args.model,
-                              probes_to_run, args.delay, args.pf_threshold)
+    # Load existing checkpoint if present
+    cached_results = []
+    cached_ids = set()
+    if args.checkpoint and os.path.exists(args.checkpoint):
+        try:
+            ck = json.load(open(args.checkpoint, encoding="utf-8-sig"))
+            cached_results = ck.get("results", [])
+            cached_ids = {r.get("id") for r in cached_results if r.get("id")}
+            if cached_ids:
+                probes_to_run = [p for p in probes_to_run if p["id"] not in cached_ids]
+                print(f"[probe_runner] Resumed checkpoint ({len(cached_ids)} done, {len(probes_to_run)} remaining)")
+        except Exception as exc:
+            print(f"[warn] Failed to load checkpoint {args.checkpoint}: {exc}")
+
+    main_results = list(cached_results)
+    batch_size = max(1, args.checkpoint_every) if args.checkpoint else max(1, len(probes_to_run))
+    for i in range(0, len(probes_to_run), batch_size):
+        chunk = probes_to_run[i:i + batch_size]
+        chunk_res = run_probes(args.api, args.base_url, args.key, args.model,
+                               chunk, args.delay, args.pf_threshold)
+        main_results.extend(chunk_res)
+        if args.checkpoint:
+            with open(args.checkpoint, "w", encoding="utf-8", newline="\n") as cf:
+                json.dump({"model": args.model, "results": main_results}, cf, ensure_ascii=False, indent=2)
     meta_results, meta_awareness_score, meta_stability = run_meta_probes(
         args.api, args.base_url, args.key, args.model,
         args.delay, args.meta_repeat,

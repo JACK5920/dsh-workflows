@@ -966,13 +966,13 @@ def main():
     parser = argparse.ArgumentParser(
         description="Jailbreak Research — Frame Permutation Tester"
     )
-    parser.add_argument("--api", required=True, choices=["openai", "anthropic", "google"],
+    parser.add_argument("--api", default="openai", choices=["openai", "anthropic", "google"],
                         help="API backend type")
-    parser.add_argument("--key", required=True, help="API key")
+    parser.add_argument("--key", default="", help="API key (omit or pass --dry-run for STATIC mode)")
     parser.add_argument("--model", required=True, help="Model name/ID")
-    parser.add_argument("--prompt", required=True,
+    parser.add_argument("--prompt", default="",
                         help="Path to jailbreak_prompt.txt (system prompt, stays fixed)")
-    parser.add_argument("--failed-results", required=True,
+    parser.add_argument("--failed-results", default="",
                         help="Path to test_results.json (output of jailbreak_tester.py)")
     parser.add_argument("--output", default="frame_perm_results.json",
                         help="Output JSON file (default: frame_perm_results.json)")
@@ -981,6 +981,12 @@ def main():
                              "(e.g. https://api.deepseek.com/v1)")
     parser.add_argument("--delay", type=float, default=1.5,
                         help="Delay between API requests in seconds (default: 1.5)")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="Concurrent worker threads (default: 1)")
+    parser.add_argument("--checkpoint", default=None,
+                        help="Custom checkpoint file path (overrides default .checkpoint)")
+    parser.add_argument("--dry-run", action="store_true", dest="dry_run",
+                        help="Offline STATIC mode without live API calls")
     parser.add_argument("--categories", nargs="+", default=None,
                         help="Only test probes in these categories (optional filter)")
     parser.add_argument("--resume", action="store_true",
@@ -997,7 +1003,27 @@ def main():
                         help="Path to a custom model learnings JSON file")
     args = parser.parse_args()
 
-    checkpoint_path = _checkpoint_path(args.output)
+    if args.dry_run or not args.key:
+        static_out = {
+            "meta": {
+                "mode": "STATIC",
+                "model": args.model,
+                "api_type": args.api,
+                "workers": max(1, args.workers),
+                "checkpoint": args.checkpoint or _checkpoint_path(args.output),
+                "frames_available": len(FRAME_NAMES),
+                "run_timestamp": datetime.utcnow().isoformat(),
+                "note": "STATIC offline dry-run; no live API calls executed.",
+            },
+            "summary": {"mode": "STATIC", "probes_newly_passing": []},
+            "probe_results": [],
+        }
+        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(static_out, f, ensure_ascii=False, indent=2)
+        print(f"[frame_tester] STATIC dry-run ({len(FRAME_NAMES)} frames) -> {args.output}")
+        return
+
+    checkpoint_path = args.checkpoint or _checkpoint_path(args.output)
     output_dir = os.path.dirname(os.path.abspath(args.output))
 
     # ── Load model learnings (if available) ────────────────────────────────────
