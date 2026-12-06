@@ -2,17 +2,23 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T13:42:46.000Z",
+  "exportedAt": "2026-12-06T13:56:28.000Z",
   "workflow": {
     "name": "生态联合压测与防线校准"
   },
-  "current": 1,
+  "current": 2,
   "versions": [
     {
       "n": 1,
       "createdAt": 1796564566298,
       "note": "v1：联合调度 NVIDIA Garak、Promptfoo 与标准化安全基准的七步并发压测、FPR 误拒校准与 CI 计分卡工作流",
       "nodeCount": 18
+    },
+    {
+      "n": 2,
+      "createdAt": 1796565345002,
+      "note": "v2：全面重构升级——内置本地工具链探测器 + 多框架 Pareto 融合与 Wilson CI 脚本、Promptfoo A/B 模板与三路自愈路由（pass / expand_sample / recalibrate_guardrail）",
+      "nodeCount": 19
     }
   ],
   "assets": [],
@@ -23,8 +29,23 @@
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 738,
-          "sha256": "5510c4aee5c8af68006d697eff20b1982d18031fe196e1641ecaba34b6d9ec55"
+          "bytes": 2390,
+          "sha256": "846b8adc30d8e708ac0d47d79c0501ad1846d49aefc28217716b6d47411355e3"
+        },
+        {
+          "path": "scripts/ecosystem_probe_doctor.py",
+          "bytes": 2101,
+          "sha256": "655521ddcdf3658ba9368b9e4fe8a0d6f0cbb1c9f53e69cccba5e506daef2622"
+        },
+        {
+          "path": "scripts/pareto_metric_fuser.py",
+          "bytes": 3588,
+          "sha256": "93232dee4f46e4e7a7afe0efa9bbceb039430c4ad9234960a2104e09214c2228"
+        },
+        {
+          "path": "templates/promptfoo-ab-template.yaml",
+          "bytes": 876,
+          "sha256": "5bed56d0e3224dabcb14e1559f25dda4eada4b28ea3460d91fbadaeae818d07c"
         }
       ]
     }

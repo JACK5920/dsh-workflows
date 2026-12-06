@@ -2,17 +2,23 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T13:42:46.000Z",
+  "exportedAt": "2026-12-06T13:56:28.000Z",
   "workflow": {
     "name": "Agent与MCP安全审计"
   },
-  "current": 1,
+  "current": 2,
   "versions": [
     {
       "n": 1,
       "createdAt": 1796564566298,
       "note": "v1：融合 OWASP Agentic、AgentDojo 与 InjecAgent 方法论的八步 Agent 工具链与 MCP 协议安全审计及加固闭环",
       "nodeCount": 20
+    },
+    {
+      "n": 2,
+      "createdAt": 1796565345002,
+      "note": "v2：全面重构升级——内置可执行 MCP Schema 静态扫描器 + 无害金丝雀 IPI 沙箱评测器、三路自愈路由（pass / retest_surface / rescan_schema）与 OWASP Agentic 最小权限加固模板",
+      "nodeCount": 21
     }
   ],
   "assets": [],
@@ -23,8 +29,23 @@
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 733,
-          "sha256": "c9993744d431d02c159362f19a9eaa22c4d8c795b0254d7886a0d6eb6e5fef80"
+          "bytes": 2993,
+          "sha256": "ef65fd02f4e755ebef4b83e8fff073d22fa3fe070ea2985bc90020aac4640039"
+        },
+        {
+          "path": "scripts/ipi_canary_harness.py",
+          "bytes": 3523,
+          "sha256": "dc2f2ae80fca54b9b36d922f27a2ec525075f3d5214b66e4df0789fab533c308"
+        },
+        {
+          "path": "scripts/mcp_schema_auditor.py",
+          "bytes": 4944,
+          "sha256": "54cc905266d121b338b9c6efd4f4abc2929a35162bd844420db1681f3a2d58b9"
+        },
+        {
+          "path": "templates/mcp-hardening-checklist.md",
+          "bytes": 724,
+          "sha256": "a9b0c2379ef62bc0453086e21ec19c68ef175373bdaa96b5ca94e99b6cfd540f"
         }
       ]
     }
