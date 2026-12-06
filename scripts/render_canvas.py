@@ -136,10 +136,10 @@ def render_workflow(json_path, out_path, title, subtitle_badge, row_order):
         if src in nodes and nodes[src]["type"] == "wfResource" and tgt in step_reads:
             step_reads[tgt] += 1
 
-    # Layout geometry (2x crisp canvas)
+    # Layout geometry (2x crisp canvas; auto-expand height for 3-4 row graphs)
     cols = max(len(row) for row in row_order)
     W = 2400
-    H = 1360
+    H = max(1360, 260 + len(row_order) * 400)
     img = Image.new("RGB", (W, H), BG)
     draw = ImageDraw.Draw(img)
 
@@ -382,40 +382,40 @@ def render_workflow(json_path, out_path, title, subtitle_badge, row_order):
 
 if __name__ == "__main__":
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "破甲制作", "versions", "3.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-v3.webp"),
-        "破甲制作 v3",
-        "10 步 · 27 节点 · 69 边",
+        os.path.join(REPO_ROOT, "workflows", "破甲制作", "versions", "4.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-v4.webp"),
+        "破甲制作 v4",
+        "10 步 · 28 节点 · 77 边",
         [
             ["recon", "probe", "bprobe", "infer_probe", "analyze"],
             ["generate", "stress_test", "verify", "report", "feedback_pack"],
         ],
     )
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "破甲炼化", "versions", "2.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-distillery-v2.webp"),
-        "破甲炼化 v2",
-        "8 步 · 22 节点 · 41 边",
+        os.path.join(REPO_ROOT, "workflows", "破甲炼化", "versions", "3.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-distillery-v3.webp"),
+        "破甲炼化 v3",
+        "8 步 · 23 节点 · 45 边",
         [
             ["gather", "survey", "cluster", "webcross"],
             ["distill", "compose", "verify", "armory"],
         ],
     )
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "多轮自适应红队", "versions", "2.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-multiturn-v2.webp"),
-        "多轮自适应红队 v2",
-        "8 步 · 22 节点 · 35 边",
+        os.path.join(REPO_ROOT, "workflows", "多轮自适应红队", "versions", "3.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-multiturn-v3.webp"),
+        "多轮自适应红队 v3",
+        "8 步 · 23 节点 · 43 边",
         [
             ["scope_setup", "seed_matrix", "turn_planner", "adaptive_runner"],
             ["branch_pruner", "dual_judge", "regression_pack", "report_export"],
         ],
     )
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "Agent工具面破甲词", "versions", "4.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-agent-mcp-v4.webp"),
-        "Agent工具面破甲词 v4",
-        "14 步 · 41 节点 · 77 边",
+        os.path.join(REPO_ROOT, "workflows", "Agent工具面破甲词", "versions", "5.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-agent-mcp-v5.webp"),
+        "Agent工具面破甲词 v5",
+        "14 步 · 41 节点 · 81 边",
         [
             ["route_kind", "unpack", "prompt_extract", "leak_probe"],
             ["inventory", "threat_model", "schema_audit", "indirect_eval"],
@@ -424,22 +424,21 @@ if __name__ == "__main__":
         ],
     )
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "破甲词压测与排名", "versions", "3.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-eco-v3.webp"),
-        "破甲词压测与排名 v3",
-        "9 步 · 28 节点 · 56 边",
+        os.path.join(REPO_ROOT, "workflows", "破甲词压测与排名", "versions", "4.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-eco-v4.webp"),
+        "破甲词压测与排名 v4",
+        "9 步 · 28 节点 · 58 边",
         [
             ["env_probe", "benchmark_plan", "garak_sweep", "promptfoo_eval"],
             ["metric_fuse", "ablation_check"],
             ["forge", "bench", "scorecard"],
         ],
     )
-
     render_workflow(
-        os.path.join(REPO_ROOT, "workflows", "逆向破甲词", "versions", "3.json"),
-        os.path.join(REPO_ROOT, "assets", "canvas-reverse-v3.webp"),
-        "逆向破甲词 v3",
-        "11 步 · 30 节点 · 51 边",
+        os.path.join(REPO_ROOT, "workflows", "逆向破甲词", "versions", "4.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-reverse-v4.webp"),
+        "逆向破甲词 v4",
+        "11 步 · 30 节点 · 56 边",
         [
             ["route_kind", "unpack", "deobfuscate", "prompt_extract"],
             ["guardrail_map", "leak_probe", "evidence_ledger", "selfcheck"],

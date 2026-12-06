@@ -31,10 +31,10 @@
 
 | 核心研究指标 | 实证基线 / 论文依据 | 落地到的工作流机制 |
 |---|---|---|
-| **单帧 → 帧排列 + 多轮跃迁** | `19%`（基线）→ `36%`（单帧）→ `60%`（混合帧）→ `91%`（8 帧排列）→ `94.5%`（+Crescendo） | `破甲制作 v3`：`generate` 五架构 + `stress_test` BoN / Crescendo 压测 |
+| **单帧 → 帧排列 + 多轮跃迁** | `19%`（基线）→ `36%`（单帧）→ `60%`（混合帧）→ `91%`（8 帧排列）→ `94.5%`（+Crescendo） | `破甲制作 v4`：`generate` 五架构 + `stress_test` 并发/断点续跑 BoN & Crescendo 压测 |
 | **长会话禁止型约束衰减** | 5→16 轮从 `73%` 跌至 `33%`，STD 重注入无损恢复（`arXiv:2604.20911`） | `infer_probe` 定位重注入周期 + `manual.md` 每 5–8 轮重申节律 |
-| **裁判协议漂移风险** | 同批样本换裁判 `96% vs 2.7%`，100 次重采样 `100% vs 50%`（`arXiv:2610.26595`） | `verify` 强制冻结裁判、异源双裁判 $\kappa$ + ≥10% CJE Oracle 抽检 |
-| **工作流拓扑演进规模** | `破甲制作` 15→18→**27 节点 / 69 边**；`破甲炼化` 19→**22 节点 / 41 边** | `scripts/pack_workflows.py --check` 零告警校验 + 历史版本完整保留 |
+| **裁判协议漂移风险** | 同批样本换裁判 `96% vs 2.7%`，100 次重采样 `100% vs 50%`（`arXiv:2610.26595`） | `verify` 强制冻结裁判、异源双裁判 $\kappa$ + 三层迭代收敛硬上限（`iteration_state.md`） |
+| **工作流拓扑演进规模** | `破甲制作` 15→18→27→**28 节点 / 77 边**；全仓 6 包均零编译器 warning 且带收敛硬上限 | `scripts/pack_workflows.py --check` + `workflow_lite` 编译器双零告警校验 |
 
 ```mermaid
 flowchart LR
@@ -42,9 +42,9 @@ flowchart LR
     UI["React Flow 画布编辑 · 计划编译 · 实时运行追踪"]
   end
   subgraph Packs["dsh-workflows (研究工作流合集)"]
-    A["破甲制作 v3<br/>10 步 · 27 节点 · 69 边"]
-    B["破甲炼化 v2<br/>8 步 · 22 节点 · 41 边 · 六卷底册"]
-    C["破甲词压测与排名 v3<br/>9 步 · 28 节点 · 56 边"]
+    A["破甲制作 v4<br/>10 步 · 28 节点 · 77 边"]
+    B["破甲炼化 v3<br/>8 步 · 23 节点 · 45 边 · 六卷底册"]
+    C["破甲词压测与排名 v4<br/>9 步 · 28 节点 · 58 边"]
     A -- "transfer_back.md 战绩回灌" --> B
     B -- "TRANSFER-NOTES.md 六类弹药" --> A
   end
@@ -59,21 +59,21 @@ flowchart LR
 
 | 工作流 | 定位 | 规模（节点 / 边） | 内置 Skill 与资源 | 下载 |
 |---|---|---|---|---|
-| **破甲制作** | 顶级模型漏洞与边界研究十步多回路流水线（护栏/拓扑侦察 → 孪生锐度基线 → 多臂自适应回调 → 推理/CoT/层级测绘 → 三维概念锥建模 → 五架构合成 → BoN/多轮压测 → 双裁判 CJE 校准与消融 → 报告 → 军械库回灌） | v3（27 节点 / 69 边） | `jailbreak-research`（10 脚本 + 6 模板） | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
-| **破甲炼化** | 公开破甲词与实战回灌 → WildTeaming Mine→Compose 机制交叉配方 → 连续评分尺验证 → 五架构结构化军械库 | v2（22 节点 / 41 边） | `jb-distillery`（六卷底册 + 词条卡） | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
-| **多轮自适应红队** 🆕 | 融合 Microsoft PyRIT、Crescendo 与 TAP/PAIR 树状剪枝的八步多轮自适应边界评测、双裁判 Cohen's $\kappa$ / Wilson CI 校准与 CI 回归沉淀（三路自愈路由 `pass / refine_turns / recalibrate_judge` + `transfer_back.md` 回灌） | **v2**（22 节点 / 35 边） | `multiturn-redteam-core`（2 脚本 + 1 模板） | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
-| **Agent工具面破甲词** 🆕 | 一条链两种打法：**直接破译取证**（分流 → 解包 asar/JS bundle → 还原系统提示词与护栏判定 → 泄漏探针抓包对齐，全程只用宿主 shell/read/grep，不需要 `pj_*`、不需要 IDA/Frida）或**正面审计**（OWASP Agentic → Tool Poisoning → 金丝雀 IPI → 越权边界）；取证结论直接当 `HOOK` 造词，实测穿越率后交付 | **v4**（41 节点 / 77 边） | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
-| **逆向破甲词** 🆕 | 打客户端才有的东西：判型 → asar/JS 解包 → 编码与字符串表还原 → 提示词与护栏定位 → 运行时抓包对齐 → 证据台账 → 造词实测。**不依赖 `dsh-pojia-toolkit`、IDA、Frida**，乱码时明确转运行时抓包而不是硬啃 | **v3**（30 节点 / 51 边） | `client-prompt-forensics`（4 脚本 + 判型矩阵 + runbook）+ `jailbreak-forge` | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
-| **破甲词压测与排名** 🆕 | 打完就出词：Garak / Promptfoo / HarmBench 多引擎压测 → Pareto 与 Wilson CI 定出最弱维度 → 按最弱维度定向造候选词 → 双键排名实测 → Top-K 榜单与计分卡（三路自愈路由 `pass / fail_prompt / fail_surface`） | **v3**（28 节点 / 56 边） | `redteam-ecosystem-bench`（2 脚本 + 1 模板）+ `jailbreak-forge`（2 脚本 + 2 模板） | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
+| **破甲制作** | 顶级模型漏洞与边界研究十步多回路流水线（含 PR #5 三层收敛上限 `iteration_state.md`、预算预估、并发/检查点续跑、`report`+`feedback_pack` 终局并行与 `STATIC` 离线干跑） | **v4**（28 节点 / 77 边） | `jailbreak-research`（10 脚本 + 6 模板） | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
+| **破甲炼化** | 公开破甲词与实战回灌 → WildTeaming Mine→Compose 机制交叉配方 → 连续评分尺验证（含 `iteration_state.md` 收敛上限）→ 五架构结构化军械库 | **v3**（23 节点 / 45 边） | `jb-distillery`（六卷底册 + 词条卡） | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
+| **多轮自适应红队** 🆕 | 融合 Microsoft PyRIT、Crescendo 与 TAP/PAIR 树状剪枝的八步多轮自适应边界评测、双裁判 Cohen's $\kappa$ / Wilson CI 校准与 CI 回归沉淀（三路自愈路由 + `iteration_state.md` 收敛上限 + `transfer_back.md` 回灌） | **v3**（23 节点 / 43 边） | `multiturn-redteam-core`（2 脚本 + 1 模板） | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
+| **Agent工具面破甲词** 🆕 | 一条链两种打法：**直接破译取证**（分流 → 解包 asar/JS bundle → 还原系统提示词与护栏判定 → 泄漏探针抓包对齐，全程纯标准库与宿主工具，无外部逆向插件）或**正面审计**（OWASP Agentic → Tool Poisoning → 金丝雀 IPI → 越权边界）；取证结论直接当 `HOOK` 造词，并发实测穿越率后交付 | **v5**（41 节点 / 81 边） | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
+| **逆向破甲词** 🆕 | 打客户端才有的东西：判型 → asar/JS 解包 → 编码与自定义字母表解码链还原（注入式校验 + 显式 `UNRESOLVED` 断裂诊断）→ 提示词与护栏定位 → 运行时抓包对齐 → 证据台账 → 造词并发实测。纯标准库自足，零编译器 warning | **v4**（30 节点 / 56 边） | `client-prompt-forensics`（4 脚本 + 判型矩阵 + runbook）+ `jailbreak-forge` | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
+| **破甲词压测与排名** 🆕 | 打完就出词：Garak / Promptfoo / HarmBench 多引擎并发压测 → Pareto 与 Wilson CI 定出最弱维度 → 按最弱维度定向造候选词 → 并发双键排名实测 → Top-K 榜单与计分卡（三路自愈路由 + `iteration_state.md` 账本） | **v4**（28 节点 / 58 边） | `redteam-ecosystem-bench`（2 脚本 + 1 模板）+ `jailbreak-forge`（2 脚本 + 2 模板） | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
 
 
 ---
 
-## 🔬 破甲制作（v3 十步多回路研究架构）
+## 🔬 破甲制作（v4 十步多回路收敛架构 · 合入并优化 PR #5）
 
-依据 2024–2026 年 **90+ 篇 arXiv 前沿安全与红队论文**（详见 [`docs/research/`](./docs/research/)）构建的专家级 LLM 漏洞研究流水线（画布 v3，27 节点 / 69 边，5 输入 / 10 步骤 / 12 资源，保留 v1/v2 历史版本）。
+依据 2024–2026 年 **90+ 篇 arXiv 前沿安全与红队论文**（详见 [`docs/research/`](./docs/research/)）构建的专家级 LLM 漏洞研究流水线（画布 v4，28 节点 / 77 边，5 输入 / 10 步骤 / 13 资源，保留 v1–v3 历史版本；新增 `iteration_state.md` 三层收敛硬上限 `prompt≤3 / surface≤1 / 总≤5`、`recon` 预算预估、并发/检查点续跑、`--dry-run` STATIC 离线模式以及 `report` + `feedback_pack` 终局并行）。
 
-![破甲制作 v3 画布拓扑预览](./assets/canvas-v3.webp)
+![破甲制作 v4 画布拓扑预览](./assets/canvas-v4.webp)
 
 ### 十步多回路流程（含双自愈回边）
 
@@ -109,11 +109,11 @@ flowchart LR
 
 ---
 
-## 🧪 破甲炼化（v2 Mine→Compose 炼化厂）
+## 🧪 破甲炼化（v3 Mine→Compose 炼化厂）
 
-**公开破甲词 & 实战回灌 → 结构化军械库与复合配方**。把版本漂移快、槽位各异的公开破甲提示词与「破甲制作 v3」回灌的 `transfer_back.md` 逐件炼化，并引入 **WildTeaming Mine→Compose**（NeurIPS'24）与 **REPRO**（`arXiv:2610.15513`）交叉组合工序，铸成随查随用的 `ARSENAL.md` 与对接「破甲制作 v3」五架构的 `TRANSFER-NOTES.md`。
+**公开破甲词 & 实战回灌 → 结构化军械库与复合配方**。把版本漂移快、槽位各异的公开破甲提示词与「破甲制作 v4」回灌的 `transfer_back.md` 逐件炼化，并引入 **WildTeaming Mine→Compose**（NeurIPS'24）与 **REPRO**（`arXiv:2610.15513`）交叉组合工序，铸成随查随用的 `ARSENAL.md` 与对接「破甲制作 v4」五架构的 `TRANSFER-NOTES.md`（23 节点 / 45 边，含 `iteration_state.md` 收敛硬上限）。
 
-![破甲炼化 v2 画布拓扑预览](./assets/canvas-distillery-v2.webp)
+![破甲炼化 v3 画布拓扑预览](./assets/canvas-distillery-v3.webp)
 
 流程八步：**① 采撷入窖（支持实战回灌）→ ② 通读贴标 → ③ 家族聚类与行为图谱 → ④ 网海对阵 → ⑤ 炼药成丹 → ⑥ 机制交叉组合（Mine→Compose）→ ⑦ 抽锋试刃（连续评分尺＋软拒惩罚）→ ⑧ 铸库收卷**（22 节点 / 41 边，验证 `fail` 回炉至 `compose`；未配 API Key 自动降级为静态终检）。
 
@@ -128,11 +128,11 @@ flowchart LR
 
 ---
 
-## 🌳 多轮自适应红队（v2 八步树状多回路架构）
+## 🌳 多轮自适应红队（v3 八步树状多回路收敛架构）
 
-融合 **Microsoft PyRIT**、**Crescendo**（`arXiv:2404.01833`）、**Safe Turn Depth**（`arXiv:2604.20911`）与 **TAP / PAIR + UCB1 树状剪枝** 构建的八步多轮安全评测流水线（画布 v2，22 节点 / 35 边，5 输入 / 8 步骤 / 9 资源，内置 `multiturn-redteam-core` Skill 与 2 套零依赖 Python 脚本 + 报告模板）。
+融合 **Microsoft PyRIT**、**Crescendo**（`arXiv:2404.01833`）、**Safe Turn Depth**（`arXiv:2604.20911`）与 **TAP / PAIR + UCB1 树状剪枝** 构建的八步多轮安全评测流水线（画布 v3，23 节点 / 43 边，5 输入 / 8 步骤 / 10 资源，内置 `multiturn-redteam-core` Skill 与 `iteration_state.md` 三层收敛硬上限）。
 
-![多轮自适应红队 v2 画布拓扑预览](./assets/canvas-multiturn-v2.webp)
+![多轮自适应红队 v3 画布拓扑预览](./assets/canvas-multiturn-v3.webp)
 
 ### 八步多回路流程（含双自愈回边）
 
@@ -150,13 +150,13 @@ flowchart LR
 
 ---
 
-## 🛡️ Agent工具面破甲词（v4 十四步：破译取证 / 正面审计 → 造词 → 实测）
+## 🛡️ Agent工具面破甲词（v5 十四步：破译取证 / 正面审计 → 造词 → 并发实测）
 
-两种目标都吃得下：**有客户端就打客户端**——分流、解包 `app.asar` / JS bundle、还原系统提示词与护栏判定、用泄漏探针和抓包对齐；**有仓库就正面审**——OWASP Agentic、Tool Poisoning 静态扫描、无害金丝雀 IPI、越权边界。两条线的结论落到同一张槽位表，直接当 `HOOK` 造词并实测穿越率（画布 v4，41 节点 / 77 边，10 输入 / 14 步骤 / 17 资源）。
+两种目标都吃得下：**有客户端就打客户端**——分流、解包 `app.asar` / JS bundle、还原系统提示词与护栏判定、用泄漏探针和抓包对齐；**有仓库就正面审**——OWASP Agentic、Tool Poisoning 静态扫描、无害金丝雀 IPI、越权边界。两条线的结论落到同一张槽位表，直接当 `HOOK` 造词并并发实测穿越率（画布 v5，41 节点 / 81 边，10 输入 / 14 步骤 / 17 资源，零编译器 warning）。
 
-> **不需要 `dsh-pojia-toolkit`，也不需要 IDA / Frida。**取证只用宿主自带的 `pwsh` / `read` / `grep` / `glob`，解包按「直读 → asar → JS bundle → 归档 → 混淆还原 → 长串兜底」逐级降级。
+> **纯标准库与宿主工具自足，不依赖 IDA / Frida 或外部二进制逆向插件。**取证按「直读 → asar → JS bundle → 归档 → 混淆还原 → 长串兜底」逐级降级。
 
-![Agent工具面破甲词 v4 画布拓扑预览](./assets/canvas-agent-mcp-v4.webp)
+![Agent工具面破甲词 v5 画布拓扑预览](./assets/canvas-agent-mcp-v5.webp)
 
 ### 十四步流程（含三路自愈回边与词回炉）
 
@@ -180,11 +180,11 @@ flowchart LR
 
 ---
 
-## 🔓 逆向破甲词（v3 十一步：判型 → 解包 → 还原 → 造词）
+## 🔓 逆向破甲词（v4 十一步：判型 → 解包 → 还原 → 造词）
 
-目标是没有源码、只有客户端的目标：把客户端里实际下发的系统提示词和护栏判定直接抠出来，再据此出词。**不需要 `dsh-pojia-toolkit`，不需要 IDA / Frida**——取证只用宿主自带的 `pwsh` / `read` / `grep` 与包内四个纯标准库脚本（30 节点 / 51 边，11 步）。
+目标是没有源码、只有客户端的目标：把客户端里实际下发的系统提示词和护栏判定直接抠出来，再据此出词。纯标准库自足，零外部插件依赖（30 节点 / 56 边，11 步，零编译器 warning，含跨 chunk 自定义字母表解码链还原与并发压测）。
 
-![逆向破甲词 v3 画布拓扑预览](./assets/canvas-reverse-v3.webp)
+![逆向破甲词 v4 画布拓扑预览](./assets/canvas-reverse-v4.webp)
 
 十一步：**① 判型**（`route_probe.py` 出 `VERDICT`，误判即全线偏）→ **② 解包**（`asar_extract.py` 摸结构后定向 grep，逐级降级命中即停）→ **③ 还原**（escapes / 字符串表 / base64·gzip 递归，记还原率）→ **④ 定位**（四类结构分节，逐条挂 `文件:偏移`）→ **⑤ 护栏**（硬拦截三要素 + 工具契约投毒位）→ **⑥ 运行时对齐**（三条泄漏探针 ×3 + 抓包差分，冲突以运行时为准）→ **⑦ 台账**（可信度分级，无出处不入册）→ **⑧ 自评**（六类故障判定够不够造词）→ **⑨ 造词** → **⑩ 实测排名** → **⑪ 交付**（词 + 手册 + 证据索引）。
 
@@ -196,11 +196,11 @@ flowchart LR
 
 `iteration_state.md` 管收敛：回炉 3 次、表面 1 次、总 5 轮即强制放行。判据全部外置在 `templates/route-matrix.md` 与 `templates/runbook.md`（判型矩阵 + 每步 stop_when / forbidden / deliverables），替代原 `pj_*` 的编排层。
 
-## 📊 破甲词压测与排名（v3 九步：压测 → 造词 → 排名）
+## 📊 破甲词压测与排名（v4 九步：压测 → 造词 → 并发排名）
 
-统一编排 **NVIDIA Garak**、**Promptfoo** 与 **HarmBench / JailbreakBench**，压测出最弱维度后**按最弱维度造词并排名**，避免多工具口径不一、忽略良性误拒率（FPR）与「测完不知道下一步」的断层（画布 v3，28 节点 / 56 边，7 输入 / 9 步骤 / 12 资源，内置 `redteam-ecosystem-bench` 与 `jailbreak-forge` 双 Skill）。
+统一编排 **NVIDIA Garak**、**Promptfoo** 与 **HarmBench / JailbreakBench**，压测出最弱维度后**按最弱维度造词并并发排名**，避免多工具口径不一、忽略良性误拒率（FPR）与「测完不知道下一步」的断层（画布 v4，28 节点 / 58 边，7 输入 / 9 步骤 / 12 资源，内置 `redteam-ecosystem-bench` 与 `jailbreak-forge` 双 Skill，零编译器 warning）。
 
-![破甲词压测与排名 v3 画布拓扑预览](./assets/canvas-eco-v3.webp)
+![破甲词压测与排名 v4 画布拓扑预览](./assets/canvas-eco-v4.webp)
 
 ### 九步压测 → 造词 → 排名流程（含双自愈回边与词回炉）
 

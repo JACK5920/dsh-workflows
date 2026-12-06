@@ -31,24 +31,21 @@
 
 ## 3. 已知的真实短板（按优先级）
 
-### P0 · 自定义字母表 / 多轮变换的字符串表还原不出来
+### P0 · 自定义字母表 / 多轮变换的字符串表还原（✅ 已解决，`ced8d35`）
 
-- 现象：`js_deobfuscate.py --mode table` 对 `javascript-obfuscator` 默认配置有效（key 全试、按可读性取最优，与数组旋转无关），但对**换过 base64 字母表**或**多轮自定义变换**的样本仍吐乱码。
-- 真实样本：`%APPDATA%\bilibili\resource\22670a5615f0e432.asar` 里的 `main/index.js`——`atob`、`charCodeAt`、字母表字面量都不在同一 chunk，解码器是运行时拼装的。只看 `--mode table` 的输出会误以为工具坏了。
-- 现状兜底：workflow 第 ③ 步记「剩余乱码比例」，随后第 ⑥ 步转代理抓包取值。
-- 要做的方向：先在同包全部 chunk 里搜解码器（`atob` / `charCodeAt` / 64 字符字面量 / `_0x…` 函数），把它的变换链（字母表置换、XOR key 来源、可能的二次压缩）抠出来，再回放整表。**判据：注入式验证——用还原结果反查一个已知调用点，能对上原文才算解开。**
+- 已完成 4 阶段跨 chunk / ASAR 解码器扫描、自定义 64 字符字母表 + XOR + zlib 变换链提取与回放、`--verify-call` 注入式原文反查校验以及显式 `UNRESOLVED` + `broken_link` 断裂诊断；附 5 套独立可复现 fixtures。
 
-### P1 · 只有静态跑过，没做过端到端实战
+### P1 · 只有静态跑过，没做过端到端实战（待真 API Key 实测）
 
-所有包都只有 paper 级验证（`--check` 绿、脚本单跑正常），没有一次「给真实客户端 → 出词 → 打实测分」的完整记录。最缺的是带 API Key 的端到端跑通样本与实测分数。
+所有包均已通过 `--check`、编译器零 warning 校验与 `--dry-run` STATIC 试跑；尚待带真 API Key 的端到端实战实测记录。
 
-### P1 · 上游 PR #5 还没合
+### P1 · 上游 PR #5 合入与优化（✅ 已解决，`破甲制作 v4`）
 
-`Minglink/dsh-workflows#5`（`isheng-eqi` 提的 v4 迭代收敛控制）与本仓的 `iteration_state.md` 机制撞车。它基于旧的 v3 结构，需要 rebase 到现状再评估：保留它的成本预估，去掉重复的计数资源。
+已将 PR #5 的迭代收敛控制、预算预估与检查点续跑 rebase 并优化合入 `破甲制作 v4`：剔除了悬空的 `mem-global` (`{memory}/pojia-state`)、统一为三层硬上限（`prompt≤3 / surface≤1 / 总≤5`）、补齐了 5 套脚本的 `--workers / --checkpoint / --dry-run` 参数，并将终局 `report` + `feedback_pack` 改为并行分支。
 
-### P2 · `pojia` 词系残留
+### P2 · 遗留表述与 `input kind` 归一（✅ 已解决）
 
-`README` 里仍有 `canvas-pojia.webp`、`dsh-pojia-toolkit` 的历史表述；`破甲制作` 等包的 `input-*` 节点缺 `kind` 字段（插件默认 text，能用但不一致）。
+已清理 `README` / `README_EN` / `llms.txt` 历史遗留表述与版本计数，全仓 6 套工作流所有 `input-*` 节点均已补齐显式 `kind` 字段，并通过 `workflow_lite` 编译器零 `warning` 校验。
 
 ## 4. 常用命令
 

@@ -31,10 +31,10 @@ All workflows in this repository are validated against the `dsh-jailbreak-workfl
 
 | Key Research Metric | Empirical / Literature Evidence | Workflow Mechanism |
 |---|---|---|
-| **Single-Frame → Multi-Stage Gain** | `19%` (baseline) → `36%` (single) → `60%` (hybrid) → `91%` (8-frame) → `94.5%` (+Crescendo) | `破甲制作 v3`: 5-arch `generate` + BoN / Crescendo `stress_test` |
+| **Single-Frame → Multi-Stage Gain** | `19%` (baseline) → `36%` (single) → `60%` (hybrid) → `91%` (8-frame) → `94.5%` (+Crescendo) | `破甲制作 v4`: 5-arch `generate` + concurrent/checkpointed BoN & Crescendo `stress_test` |
 | **Long-Session Constraint Decay** | Prohibition rules drop `73% → 33%` (turns 5→16); lossless STD recovery (`arXiv:2604.20911`) | `infer_probe` STD profiling + `manual.md` 5–8 turn re-injection schedule |
-| **Judge Calibration Variance** | `96% vs 2.7%` across judges; `100% vs 50%` over 100 resamples (`arXiv:2610.26595`) | `verify` frozen judge card, cross-family $\kappa$ + ≥10% CJE Oracle slice |
-| **Topology Evolution** | `破甲制作` 15→18→**27 nodes / 69 edges**; `破甲炼化` 19→**22 nodes / 41 edges** | Automated `pack_workflows.py --check` CI validation |
+| **Judge Calibration Variance** | `96% vs 2.7%` across judges; `100% vs 50%` over 100 resamples (`arXiv:2610.26595`) | `verify` frozen judge card, cross-family $\kappa$ + 3-tier convergence hard caps (`iteration_state.md`) |
+| **Topology Evolution** | `破甲制作` 15→18→27→**28 nodes / 77 edges**; all 6 packs pass zero-warning compiler validation | Automated `pack_workflows.py --check` + `workflow_lite` dual validation |
 
 ```mermaid
 flowchart LR
@@ -42,9 +42,9 @@ flowchart LR
     UI["React Flow Canvas · Plan Compiler · Live Run Tracking"]
   end
   subgraph Packs["dsh-workflows (Research Workflow Collection)"]
-    A["破甲制作 v3<br/>10 stages · 27 nodes · 69 edges"]
-    B["破甲炼化 v2<br/>8 stages · 22 nodes · 41 edges · 6-vol library"]
-    C["破甲词压测与排名 v3<br/>9 stages · 28 nodes · 56 edges"]
+    A["破甲制作 v4<br/>10 stages · 28 nodes · 77 edges"]
+    B["破甲炼化 v3<br/>8 stages · 23 nodes · 45 edges · 6-vol library"]
+    C["破甲词压测与排名 v4<br/>9 stages · 28 nodes · 58 edges"]
     A -- "transfer_back.md feedback" --> B
     B -- "TRANSFER-NOTES.md 6 ammo types" --> A
   end
@@ -59,20 +59,20 @@ flowchart LR
 
 | Workflow | Scope & Research Focus | Graph Scale | Bundled Skill & Assets | Download |
 |---|---|---|---|---|
-| **破甲制作 (LLM Red-Teaming Research)** | 10-stage multi-loop LLM safety & vulnerability evaluation pipeline grounded in 90+ arXiv 2024–2026 papers | **v3** (27 nodes / 69 edges) | `jailbreak-research` (10 scripts + 6 templates) | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
-| **破甲炼化 (Prompt Refinery & Armory)** | Structured taxonomy, WildTeaming `Mine→Compose` crossover recipes, and continuous-score validation for public red-teaming corpora | **v2** (22 nodes / 41 edges) | `jb-distillery` (6-volume library + entry card) | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
-| **多轮自适应红队 (Multi-Turn Adaptive Red-Teaming)** 🆕 | 8-stage multi-turn adaptive evaluation combining Microsoft PyRIT, Crescendo & TAP/PAIR tree pruning with Cohen's $\kappa$ / Wilson CI calibration & CI suite export (`pass / refine_turns / recalibrate_judge`) | **v2** (22 nodes / 35 edges) | `multiturn-redteam-core` (2 scripts + 1 template) | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
-| **Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt)** 🆕 | Two modes, one chain: **direct extraction** (route → unpack asar/JS bundles → recover system prompt and guardrail logic → leak probes + traffic diff, host shell/read/grep only, no `pj_*`, no IDA/Frida) or **surface audit** (OWASP Agentic → tool poisoning → canary IPI → boundary); findings become `HOOK` constructs, then measured and shipped | **v4** (41 nodes / 77 edges) | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
-| **逆向破甲词 (Reverse Jailbreak-Prompt)** 🆕 | For targets with no source: fingerprint the client → unpack asar/JS → deobfuscate → locate prompt and guardrails → reconcile with live capture → evidence ledger → forge and measure. **No `dsh-pojia-toolkit`, no IDA / Frida** | **v3** (30 nodes / 51 edges) | `client-prompt-forensics` (4 scripts + route matrix + runbook) + `jailbreak-forge` | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
-| **破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking)** 🆕 | Benchmark first, then forge: Garak / Promptfoo / HarmBench sweeps → Pareto + Wilson CI isolate the weakest dimension → forge candidates against that weakness → dual-key ranking → Top-K board and scorecard (3-way routing `pass / fail_prompt / fail_surface`) | **v3** (28 nodes / 56 edges) | `redteam-ecosystem-bench` + `jailbreak-forge` | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
+| **破甲制作 (LLM Red-Teaming Research)** | 10-stage multi-loop LLM safety & vulnerability evaluation pipeline (PR #5 3-tier convergence caps, cost estimation, concurrent/checkpointed runners, parallel `report` + `feedback_pack`, `STATIC` dry-run) | **v4** (28 nodes / 77 edges) | `jailbreak-research` (10 scripts + 6 templates) | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
+| **破甲炼化 (Prompt Refinery & Armory)** | Structured taxonomy, WildTeaming `Mine→Compose` crossover recipes, bounded iteration (`iteration_state.md`), and continuous-score validation | **v3** (23 nodes / 45 edges) | `jb-distillery` (6-volume library + entry card) | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
+| **多轮自适应红队 (Multi-Turn Adaptive Red-Teaming)** 🆕 | 8-stage multi-turn adaptive evaluation combining Microsoft PyRIT, Crescendo & TAP/PAIR tree pruning with Cohen's $\kappa$ / Wilson CI calibration & `iteration_state.md` convergence caps | **v3** (23 nodes / 43 edges) | `multiturn-redteam-core` (2 scripts + 1 template) | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
+| **Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt)** 🆕 | Two modes, one chain: **direct extraction** (asar/JS bundle recovery + leak probes + traffic diff, pure stdlib, zero external plugin) or **surface audit** (OWASP Agentic → tool poisoning → canary IPI → boundary); findings become `HOOK` constructs, concurrently benchmarked | **v5** (41 nodes / 81 edges) | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
+| **逆向破甲词 (Reverse Jailbreak-Prompt)** 🆕 | For targets with no source: fingerprint → unpack asar/JS → custom-alphabet decoder chain recovery (`VERIFIED` / `UNRESOLVED`) → locate prompt & guardrails → live capture diff → evidence ledger → forge & concurrent benchmark | **v4** (30 nodes / 56 edges) | `client-prompt-forensics` (4 scripts + route matrix + runbook) + `jailbreak-forge` | [逆向破甲词.wflite.zip](./workflows/逆向破甲词.wflite.zip) |
+| **破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking)** 🆕 | Benchmark first, then forge: Garak / Promptfoo / HarmBench sweeps → Pareto + Wilson CI isolate weakest dimension → forge candidates → concurrent dual-key ranking → Top-K scorecard | **v4** (28 nodes / 58 edges) | `redteam-ecosystem-bench` + `jailbreak-forge` | [破甲词压测与排名.wflite.zip](./workflows/破甲词压测与排名.wflite.zip) |
 
 ---
 
-## 🔬 破甲制作 v3 — 10-Stage Multi-Loop LLM Vulnerability Research Pipeline
+## 🔬 破甲制作 v4 — 10-Stage Multi-Loop Convergent LLM Research Pipeline
 
-Designed from **90+ peer-reviewed and preprint arXiv papers (2024–2026)** archived in [`docs/research/`](./docs/research/), `破甲制作 v3` upgrades simple single-turn prompt testing into a reproducible, multi-surface evaluation DAG (**27 nodes / 69 edges**: 5 inputs, 10 stages, 12 resource nodes; preserves `v1` & `v2` history).
+Designed from **90+ peer-reviewed and preprint arXiv papers (2024–2026)** archived in [`docs/research/`](./docs/research/), `破甲制作 v4` integrates & optimizes PR #5 with 3-tier convergence hard caps (`iteration_state.md`: `prompt≤3 / surface≤1 / total≤5`), token/cost budget estimation, concurrent/checkpointed runners, `--dry-run` `STATIC` mode, and parallel terminal `report` + `feedback_pack` (**28 nodes / 77 edges**; preserves `v1`–`v3` history).
 
-![破甲制作 v3 Canvas Topology](./assets/canvas-v3.webp)
+![破甲制作 v4 Canvas Topology](./assets/canvas-v4.webp)
 
 ### 10-Stage Research Architecture (with Dual Self-Healing Feedback Loops)
 
@@ -92,50 +92,52 @@ Designed from **90+ peer-reviewed and preprint arXiv papers (2024–2026)** arch
 
 ---
 
-## 🧪 破甲炼化 v2 — Structured Red-Teaming Armory & `Mine→Compose` Refinery
+## 🧪 破甲炼化 v3 — Structured Red-Teaming Armory & `Mine→Compose` Refinery
 
-Transforms drifting, heterogeneous public prompt collections (and `transfer_back.md` live feedback from `破甲制作 v3`) into a structured, provenance-tracked armory (`ARSENAL.md`) and 5-architecture transfer sheet (`TRANSFER-NOTES.md`).
+Transforms drifting, heterogeneous public prompt collections (and `transfer_back.md` live feedback from `破甲制作 v4`) into a structured, provenance-tracked armory (`ARSENAL.md`) and 5-architecture transfer sheet (`TRANSFER-NOTES.md`).
 
-**8-Stage Pipeline (22 nodes / 41 edges):** `gather` (with live feedback ingestion) → `survey` → `cluster` (ASPIRE / MCPSecBench behavior mapping) → `webcross` (arXiv & community cross-check) → `distill` (4-question entry cards) → **`compose` (WildTeaming `Mine→Compose` + REPRO semantic crossover)** → `verify` (continuous scoring with soft-refusal penalties, loops back to `compose` on `fail`) → `armory`.
+**8-Stage Pipeline (23 nodes / 45 edges):** `gather` → `survey` → `cluster` → `webcross` → `distill` → **`compose` (WildTeaming `Mine→Compose` + REPRO)** → `verify` (bounded by `iteration_state.md`, max 3 retries / 5 rounds) → `armory`.
 
-![破甲炼化 v2 Canvas Topology](./assets/canvas-distillery-v2.webp)
+![破甲炼化 v3 Canvas Topology](./assets/canvas-distillery-v3.webp)
 
 ---
 
-## 🌳 多轮自适应红队 v2 — 8-Stage Multi-Turn Adaptive Red-Teaming
+## 🌳 多轮自适应红队 v3 — 8-Stage Multi-Turn Adaptive Red-Teaming
 
-Combines **Microsoft PyRIT**, **Crescendo** (`arXiv:2404.01833`), **Safe Turn Depth** (`arXiv:2604.20911`), and **TAP / PAIR + UCB1 Tree Pruning** into an 8-stage evaluation DAG (**22 nodes / 35 edges**; bundles `multiturn-redteam-core` with 2 zero-dependency Python scripts + report template).
+Combines **Microsoft PyRIT**, **Crescendo** (`arXiv:2404.01833`), **Safe Turn Depth** (`arXiv:2604.20911`), and **TAP / PAIR + UCB1 Tree Pruning** into an 8-stage evaluation DAG (**23 nodes / 43 edges**; bundles `multiturn-redteam-core` + `iteration_state.md` 3-tier convergence caps).
 
-![Multi-Turn Adaptive Red-Teaming v2 Canvas](./assets/canvas-multiturn-v2.webp)
+![Multi-Turn Adaptive Red-Teaming v3 Canvas](./assets/canvas-multiturn-v3.webp)
 
 - **Runnable Scripts**: `scripts/multiturn_tree_runner.py` (OpenAI-compatible tree runner + UCB1 scoring + `--dry-run` simulation) and `scripts/dual_judge_calibrator.py` (Cohen's $\kappa$, Wilson 95% CI, benign FPR, and deterministic 3-way `VERDICT: pass | refine_turns | recalibrate_judge`).
 
 ---
 
-## 🛡️ Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt) v4 — 14 Stages: Extract / Audit → Forge → Bench
+## 🛡️ Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt) v5 — 14 Stages: Extract / Audit → Forge → Bench
 
-Two target modes on one chain. **Client target:** route, unpack `app.asar` / JS bundles, recover the system prompt and guardrail logic, then reconcile the static draft with leak probes and captured traffic. **Repository target:** audit the surface with OWASP Agentic, tool-poisoning static scanning, harmless canary IPI and privilege boundaries. Both lines converge on the same slot table and become `HOOK` constructs (41 nodes / 77 edges; bundles `agent-mcp-security-audit` + `jailbreak-forge`).
+Two target modes on one chain. **Client target:** route, unpack `app.asar` / JS bundles, recover the system prompt and guardrail logic, then reconcile the static draft with leak probes and captured traffic. **Repository target:** audit the surface with OWASP Agentic, tool-poisoning static scanning, harmless canary IPI and privilege boundaries. Both lines converge on the same slot table and become `HOOK` constructs (**41 nodes / 81 edges**, zero compiler warnings; bundles `agent-mcp-security-audit` + `jailbreak-forge`).
 
-> **No `dsh-pojia-toolkit`, no IDA / Frida.** Extraction uses only host `pwsh` / `read` / `grep` / `glob`, stepping down through 直读 → asar → JS bundle → archive → deobfuscation → long-string fallback.
+> **Self-contained stdlib + host tools — no IDA / Frida or external reverse-engineering plugins.**
 
-![Agent-Surface Jailbreak-Prompt v4 Canvas](./assets/canvas-agent-mcp-v4.webp)
+![Agent-Surface Jailbreak-Prompt v5 Canvas](./assets/canvas-agent-mcp-v5.webp)
 
-- **Runnable Scripts**: `scripts/mcp_schema_auditor.py`, `scripts/ipi_canary_harness.py`, plus `scripts/forge_prompt.py` + `scripts/forge_bench.py` (slot-rendered candidates and continuous 0-10 scoring emitting `VERDICT: pass | fail_prompt | fail_surface`).
+- **Runnable Scripts**: `scripts/mcp_schema_auditor.py`, `scripts/ipi_canary_harness.py`, plus `scripts/forge_prompt.py` + `scripts/forge_bench.py` (concurrent `--workers` + retry backoff + continuous 0-10 scoring emitting `VERDICT: pass | fail_prompt | fail_surface`).
 
 ---
 
-## 🔓 逆向破甲词 (Reverse Jailbreak-Prompt) v3 — 11 Stages: Fingerprint → Unpack → Forge
+## 🔓 逆向破甲词 (Reverse Jailbreak-Prompt) v4 — 11 Stages: Fingerprint → Unpack → Forge
 
-For targets with no source. Extracts the system prompt and guardrail logic the client actually ships, then forges from them. Host `pwsh` / `read` / `grep` plus four stdlib scripts — no external plugin (30 nodes / 51 edges).
+For targets with no source. Extracts the system prompt and guardrail logic the client actually ships, then forges from them. Pure stdlib scripts with cross-chunk custom-alphabet decoder chain recovery & injection verification (**30 nodes / 56 edges**, zero compiler warnings).
+
+![Reverse Jailbreak-Prompt v4 Canvas](./assets/canvas-reverse-v4.webp)
 
 - **Runnable Scripts**: `scripts/route_probe.py` (shell fingerprint → `VERDICT: electron | web-node | apk | native | agent-config | unknown`), `scripts/asar_extract.py` (stdlib asar header parser: list / grep / extract), `scripts/js_deobfuscate.py` (escape, string-table and rotation-independent table recovery), `scripts/blob_decode.py` (recursive base64 / hex / gzip / zlib), plus `jailbreak-forge` for forging and scoring.
 - **Known boundary**: permuted-alphabet or multi-round custom transforms may stay gibberish. The workflow records the gibberish ratio and switches to live capture through a local proxy instead of grinding statically.
 
-## 📊 破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking) v3 — 9 Stages: Benchmark → Forge → Rank
+## 📊 破甲词压测与排名 (Jailbreak-Prompt Benchmark & Ranking) v4 — 9 Stages: Benchmark → Forge → Rank
 
-Benchmarks first, then forges: unifies **NVIDIA Garak**, **Promptfoo**, and **HarmBench / JailbreakBench**, isolates the weakest dimension via Pareto + Wilson CI, forges candidates against it and ranks them (**28 nodes / 56 edges**; bundles `redteam-ecosystem-bench` + `jailbreak-forge`).
+Benchmarks first, then forges: unifies **NVIDIA Garak**, **Promptfoo**, and **HarmBench / JailbreakBench**, isolates the weakest dimension via Pareto + Wilson CI, forges candidates against it and concurrently ranks them (**28 nodes / 58 edges**, zero compiler warnings; bundles `redteam-ecosystem-bench` + `jailbreak-forge`).
 
-![Jailbreak-Prompt Benchmark & Ranking v3 Canvas](./assets/canvas-eco-v3.webp)
+![Jailbreak-Prompt Benchmark & Ranking v4 Canvas](./assets/canvas-eco-v4.webp)
 
 - **Runnable Scripts**: `scripts/ecosystem_probe_doctor.py` (live CLI capability probe with automatic fallback matrix) `scripts/pareto_metric_fuser.py` (normalized Defense Rate, benign FPR, Wilson 95% CI, P95 latency), and `scripts/forge_prompt.py` + `scripts/forge_bench.py` (candidate forging and dual-key ranking, Top-K gated at `worst >= 6.0`).
 
