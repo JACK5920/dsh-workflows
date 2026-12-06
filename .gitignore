@@ -27,3 +27,8 @@ stems*.json
 model_learnings_*.json
 best_prompt_*.txt
 jailbreak_prompt*.txt
+
+# 采撷产物（语料与索引不入库，只留脚本与口径）
+work/
+corpus/
+raw/

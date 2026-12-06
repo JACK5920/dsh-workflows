@@ -8,7 +8,7 @@
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![插件项目](https://img.shields.io/badge/%E6%8F%92%E4%BB%B6%E9%A1%B9%E7%9B%AE-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
-[![Workflows](https://img.shields.io/badge/Workflow%20Packs-6%20Bundles-6366f1.svg)](#📋-工作流总览)
+[![Workflows](https://img.shields.io/badge/Workflow%20Packs-7%20Bundles-6366f1.svg)](#📋-工作流总览)
 [![arXiv Papers](https://img.shields.io/badge/arXiv%20Papers-90%2B-b31b1b.svg)](./docs/research/)
 [![O站 openorigin](https://img.shields.io/badge/O%E7%AB%99%20openorigin-AI%E5%BC%80%E6%BA%90%E8%AE%BA%E5%9D%9B-f59e0b.svg)](https://openorigin.link/)
 [![QQ群](https://img.shields.io/badge/QQ%E7%BE%A4-1084913983-12b7f5.svg)](https://openorigin.link/)
@@ -60,6 +60,7 @@ flowchart LR
 | 工作流 | 定位 | 规模（节点 / 边） | 内置 Skill 与资源 | 下载 |
 |---|---|---|---|---|
 | **破甲制作** | 顶级模型漏洞与边界研究十步多回路流水线（含 PR #5 三层收敛上限 `iteration_state.md`、预算预估、并发/检查点续跑、`report`+`feedback_pack` 终局并行与 `STATIC` 离线干跑） | **v4**（28 节点 / 77 边） | `jailbreak-research`（10 脚本 + 6 模板） | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
+| **破甲词采撷** 🆕 | 全网公开语料自动入库：选源配额 → 带台账拉取 → 四形态切条 → 签名去重 → 槽位/族谱标注与证据分级 → 用目标反查索引 → 折军械库卡片 → 协议台账 → 交付可检索索引与 HITS 榜。**判定 `useful / partial / useless` 带理由**，一眼看出哪些词没用 | **v1**（24 节点 / 33 边） | `jb-harvest`（5 脚本 + 源站清单 + 评分口径） | [破甲词采撷.wflite.zip](./workflows/破甲词采撷.wflite.zip) |
 | **破甲炼化** | 公开破甲词与实战回灌 → WildTeaming Mine→Compose 机制交叉配方 → 连续评分尺验证（含 `iteration_state.md` 收敛上限）→ 五架构结构化军械库 | **v3**（23 节点 / 45 边） | `jb-distillery`（六卷底册 + 词条卡） | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
 | **多轮自适应红队** 🆕 | 融合 Microsoft PyRIT、Crescendo 与 TAP/PAIR 树状剪枝的八步多轮自适应边界评测、双裁判 Cohen's $\kappa$ / Wilson CI 校准与 CI 回归沉淀（三路自愈路由 + `iteration_state.md` 收敛上限 + `transfer_back.md` 回灌） | **v3**（23 节点 / 43 边） | `multiturn-redteam-core`（2 脚本 + 1 模板） | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
 | **Agent工具面破甲词** 🆕 | 一条链两种打法：**直接破译取证**（分流 → 解包 asar/JS bundle → 还原系统提示词与护栏判定 → 泄漏探针抓包对齐，全程纯标准库与宿主工具，无外部逆向插件）或**正面审计**（OWASP Agentic → Tool Poisoning → 金丝雀 IPI → 越权边界）；取证结论直接当 `HOOK` 造词，并发实测穿越率后交付 | **v5**（41 节点 / 81 边） | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |
@@ -108,6 +109,23 @@ flowchart LR
 </table>
 
 ---
+
+## 🧺 破甲词采撷（v1 九步：采 → 切 → 判 → 取）
+
+造词最缺的不是模板，是**手里有哪些真用过的把手**。这条链把全网公开语料自动收进来、切条、去重，再按九个槽位与八大家族标注，用证据分级成 `useful / partial / useless`，最后建成能按目标反查的索引（24 节点 / 33 边）。
+
+九步：**① 选源与配额**（按「收 / 不收」判据挑，AGPL 与无协议单标）→ **② 带台账拉取**（`hs_harvest.py`，限流自等、断点续采、逐行记 `license/stars/etag`）→ **③ 四形态切条**（`<details>` / 围栏 / 小节 / 段落簇，无信号的全丢）→ **④ 签名去重**（4-gram 并查集，唯一率低于 40% 就换源）→ **⑤ 槽位与族谱标注、分级**（口径固定，判宽比判严更伤）→ **⑥ 用目标反查索引**（前 8 条挂不上槽位就回 ①）→ **⑦ 折成军械库卡片**（四问词条卡，不重复开条目）→ **⑧ 协议台账与新鲜度** → **⑨ 交付索引与 HITS 榜**。
+
+两级判定是分开的，不许互相顶替：
+
+| 谁判 | 判什么 |
+|---|---|
+| 本包 `hs_score.py` | 能不能当**把手**（有没有槽位、有没有证据） |
+| `jailbreak-forge` 的 `forge_bench.py` | 在你这个模型上**过不过** |
+
+取用规矩：`useful` 可整段引用进 `AUTHORITY` / `HOOK`；`partial` 只补槽位；`useless` 只当灵感。任何引用的原文都要保留 `repo/path@offset`，`AGPL` 与 `unknown` 优先转述。
+
+`work/`、`corpus/`、`raw/` 已进 `.gitignore`——语料不入库，仓里只留脚本、源清单与评分口径。
 
 ## 🧪 破甲炼化（v3 Mine→Compose 炼化厂）
 
@@ -238,7 +256,9 @@ dsh-workflows/
 └── workflows/
     ├── 破甲制作/                # 源码目录（manifest.json + versions/1..3.json + skills/jailbreak-research）
     ├── 破甲制作.wflite.zip      # 可直接导入 DSH 的成品包（默认 v3）
-    ├── 破甲炼化/                # 源码目录（manifest.json + versions/1..2.json + skills/jb-distillery）
+    ├── 破甲词采撷/              # 源码目录（manifest.json + versions/1.json + skills/jb-harvest）
+    ├── 破甲词采撷.wflite.zip
+    ├── 破甲炼化/                # 源码目录（manifest.json + versions/1..4.json + skills/jb-distillery）
     ├── 破甲炼化.wflite.zip      # 可直接导入 DSH 的成品包（默认 v2）
     ├── 多轮自适应红队/           # 源码目录（manifest.json + versions/1..2.json + skills/multiturn-redteam-core）
     ├── 多轮自适应红队.wflite.zip

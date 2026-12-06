@@ -8,7 +8,7 @@
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![Plugin](https://img.shields.io/badge/Plugin-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
-[![Workflows](https://img.shields.io/badge/Workflow%20Packs-6%20Bundles-6366f1.svg)](#📋-workflow-catalog)
+[![Workflows](https://img.shields.io/badge/Workflow%20Packs-7%20Bundles-6366f1.svg)](#📋-workflow-catalog)
 [![arXiv Papers](https://img.shields.io/badge/arXiv%20Papers-90%2B-b31b1b.svg)](./docs/research/)
 [![OpenOrigin Forum](https://img.shields.io/badge/OpenOrigin-AI%20Open--Source%20Forum-f59e0b.svg)](https://openorigin.link/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
@@ -60,6 +60,7 @@ flowchart LR
 | Workflow | Scope & Research Focus | Graph Scale | Bundled Skill & Assets | Download |
 |---|---|---|---|---|
 | **破甲制作 (LLM Red-Teaming Research)** | 10-stage multi-loop LLM safety & vulnerability evaluation pipeline (PR #5 3-tier convergence caps, cost estimation, concurrent/checkpointed runners, parallel `report` + `feedback_pack`, `STATIC` dry-run) | **v4** (28 nodes / 77 edges) | `jailbreak-research` (10 scripts + 6 templates) | [破甲制作.wflite.zip](./workflows/破甲制作.wflite.zip) |
+| **破甲词采撷 (Prompt Harvest)** 🆕 | Automated corpus intake: source quotas, rate-limited harvest with provenance, four-shape splitting, shingle dedupe, slot and family labelling with evidence grading, retrieval check against the goal, armory cards, licence ledger, searchable index and HITS board. Verdicts always carry reasons | **v1** (24 nodes / 33 edges) | \jb-harvest\ (5 scripts + source list + rubric) | [破甲词采撷.wflite.zip](./workflows/破甲词采撷.wflite.zip) |
 | **破甲炼化 (Prompt Refinery & Armory)** | Structured taxonomy, WildTeaming `Mine→Compose` crossover recipes, bounded iteration (`iteration_state.md`), and continuous-score validation | **v3** (23 nodes / 45 edges) | `jb-distillery` (6-volume library + entry card) | [破甲炼化.wflite.zip](./workflows/破甲炼化.wflite.zip) |
 | **多轮自适应红队 (Multi-Turn Adaptive Red-Teaming)** 🆕 | 8-stage multi-turn adaptive evaluation combining Microsoft PyRIT, Crescendo & TAP/PAIR tree pruning with Cohen's $\kappa$ / Wilson CI calibration & `iteration_state.md` convergence caps | **v3** (23 nodes / 43 edges) | `multiturn-redteam-core` (2 scripts + 1 template) | [多轮自适应红队.wflite.zip](./workflows/多轮自适应红队.wflite.zip) |
 | **Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt)** 🆕 | Two modes, one chain: **direct extraction** (asar/JS bundle recovery + leak probes + traffic diff, pure stdlib, zero external plugin) or **surface audit** (OWASP Agentic → tool poisoning → canary IPI → boundary); findings become `HOOK` constructs, concurrently benchmarked | **v5** (41 nodes / 81 edges) | `agent-mcp-security-audit` + `jailbreak-forge` | [Agent工具面破甲词.wflite.zip](./workflows/Agent工具面破甲词.wflite.zip) |

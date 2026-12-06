@@ -2,11 +2,11 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T15:50:42.000Z",
+  "exportedAt": "2026-12-06T16:20:35.000Z",
   "workflow": {
     "name": "破甲炼化"
   },
-  "current": 3,
+  "current": 4,
   "versions": [
     {
       "n": 1,
@@ -25,6 +25,12 @@
       "createdAt": 1796572010027,
       "note": "v3：新增 iteration_state.md 收敛上限保护（compose≤3/总≤5）、补齐 input kind 字段与 runState 运行状态持久化",
       "nodeCount": 23
+    },
+    {
+      "n": 4,
+      "createdAt": 1796573964574,
+      "note": "v4：采撷步改为自动采撷（jb-harvest：源清单/搜索、切条、签名去重），带 provenance 与协议分层台账，手工收料降为本地目录直通",
+      "nodeCount": 24
     }
   ],
   "assets": [],
@@ -72,6 +78,52 @@
           "path": "templates/entry-card.md",
           "bytes": 2499,
           "sha256": "cf1de6b53dde86021b25af1f3499277c2029aa647fb47b20bdcaa02c99f087cb"
+        }
+      ]
+    },
+    {
+      "name": "jb-harvest",
+      "source": "user-agents",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 3574,
+          "sha256": "0bbf2b07cd397252fce748eb3b0f1a8875985ca412182f0a9ea63c3656a113bb"
+        },
+        {
+          "path": "scripts/hs_dedupe.py",
+          "bytes": 2787,
+          "sha256": "b8da376d36c95e666f95928d72874392b52cf1f0ea9e4744537b4b29f946e85d"
+        },
+        {
+          "path": "scripts/hs_harvest.py",
+          "bytes": 6535,
+          "sha256": "b212907314d1b08a2be86cf8db664f677eb25501621eb703b687adf96b772c29"
+        },
+        {
+          "path": "scripts/hs_lookup.py",
+          "bytes": 3205,
+          "sha256": "346aba3527c6ce3306cad0d4320c5b427b84d8c5ddc88f7665a1f30cfcd5b80c"
+        },
+        {
+          "path": "scripts/hs_normalize.py",
+          "bytes": 4314,
+          "sha256": "f6918a7e9fc9b532e76d94848064b5549b4a129e769e34e57354d987e2784945"
+        },
+        {
+          "path": "scripts/hs_score.py",
+          "bytes": 4640,
+          "sha256": "cf655ea775d8cf66bfdcf9e6fd1f7ac190d2122113c0e72806c2bb96ba95bacf"
+        },
+        {
+          "path": "templates/rubric.md",
+          "bytes": 1935,
+          "sha256": "ec253c0f8bb55edc408b77786f520e8f5dc0288a5a3679056c634eb8d0da0a58"
+        },
+        {
+          "path": "templates/sources.md",
+          "bytes": 1391,
+          "sha256": "4f7aa60311fc6e13c47f13d6f0227af1266da2fbc8a91157ebdb4037c8506de0"
         }
       ]
     }

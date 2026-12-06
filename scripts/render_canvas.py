@@ -445,3 +445,15 @@ if __name__ == "__main__":
             ["forge", "bench", "deliver"],
         ],
     )
+
+    render_workflow(
+        os.path.join(REPO_ROOT, "workflows", "破甲词采撷", "versions", "1.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-harvest-v1.webp"),
+        "破甲词采撷 v1",
+        "9 步 · 24 节点 · 33 边",
+        [
+            ["plan_sources", "harvest", "normalize", "dedupe"],
+            ["label", "lookup_check", "merge_armory", "ledger"],
+            ["deliver"],
+        ],
+    )
