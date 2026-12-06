@@ -19,9 +19,9 @@ Maintained by [MingLin](https://github.com/Minglink)
 
 ---
 
-This repository hosts ready-to-import **`.wflite.zip`** visual soft-workflow packages for **[DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness)** and the **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)** (`dsh-workflow-lite 0.11.0`) plugin. Download any `.wflite.zip` bundle, import it into the plugin's Workflow Center, and execute directly.
+This repository hosts ready-to-import **`.wflite.zip`** visual soft-workflow packages for **[DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness)** and the **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)** (`dsh-jailbreak-workflow`) plugin. Download any `.wflite.zip` bundle, import it into the plugin's Workflow Center, and execute directly.
 
-All workflows in this repository are validated against the `dsh-workflow-lite 0.11.0` schema, with synchronized `manifest.json` SHA-256 skill checksums and closed-loop dataflow graphs.
+All workflows in this repository are validated against the `dsh-jailbreak-workflow` schema, with synchronized `manifest.json` SHA-256 skill checksums and closed-loop dataflow graphs.
 
 ---
 
@@ -38,7 +38,7 @@ All workflows in this repository are validated against the `dsh-workflow-lite 0.
 
 ```mermaid
 flowchart LR
-  subgraph Plugin["dsh-jailbreak-workflow (DSH 0.11.0 Plugin)"]
+  subgraph Plugin["dsh-jailbreak-workflow (Universal MCP + DSH Plugin)"]
     UI["React Flow Canvas · Plan Compiler · Live Run Tracking"]
   end
   subgraph Packs["dsh-workflows (Research Workflow Collection)"]
@@ -154,7 +154,7 @@ dsh-workflows/
 ├── assets/                     # Canvas & flow preview images (WebP)
 ├── docs/research/              # 90+ arXiv paper archives (boundary, probes, inference, frontier-2026)
 ├── scripts/
-│   ├── pack_workflows.py       # DSH 0.11.0 schema validator, SHA-256 manifest sync & .wflite.zip packer
+│   ├── pack_workflows.py       # 统一工作流 schema validator, SHA-256 manifest sync & .wflite.zip packer
 │   └── render_canvas.py        # Offline DSH dark-theme canvas diagram renderer
 └── workflows/
     ├── 破甲制作/                # Source (manifest.json + versions/1..3.json + skills/jailbreak-research)

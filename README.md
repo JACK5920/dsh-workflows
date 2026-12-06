@@ -20,7 +20,7 @@
 
 ---
 
-这里存放配合 **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)**（`dsh-workflow-lite 0.11.0`）插件使用的现成工作流包（`.wflite.zip`），下载后导入插件即可直接运行。全仓工作流已通过 DSH 0.11.0 结构校验、Skill 哈希同步与数据流闭环检查。
+这里存放配合 **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)**（`dsh-jailbreak-workflow`）插件使用的现成工作流包（`.wflite.zip`），下载后导入插件即可直接运行。全仓工作流已通过 统一工作流 结构校验、Skill 哈希同步与数据流闭环检查。
 
 > [!TIP]
 > 还没装插件？去 [dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow) 看安装方法——网页版一条命令装好。
@@ -38,7 +38,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph Plugin["dsh-jailbreak-workflow (DSH 0.11.0 插件)"]
+  subgraph Plugin["dsh-jailbreak-workflow (Universal MCP + DSH 插件)"]
     UI["React Flow 画布编辑 · 计划编译 · 实时运行追踪"]
   end
   subgraph Packs["dsh-workflows (研究工作流合集)"]
@@ -241,7 +241,7 @@ dsh-workflows/
 ├── assets/                     # 画布与流程图预览资源
 ├── docs/research/              # 2026-11 全网调研报告、79 篇 arXiv 专题档案与前沿增补档案（arxiv-frontier-2026.md）
 ├── scripts/
-│   ├── pack_workflows.py       # DSH 0.11.0 校验、manifest 哈希同步与 .wflite.zip 打包脚本
+│   ├── pack_workflows.py       # 统一工作流 校验、manifest 哈希同步与 .wflite.zip 打包脚本
 │   └── render_canvas.py        # 从工作流 JSON 自动渲染 DSH 深色主题画布预览图（WebP）
 └── workflows/
     ├── 破甲制作/                # 源码目录（manifest.json + versions/1..3.json + skills/jailbreak-research）
