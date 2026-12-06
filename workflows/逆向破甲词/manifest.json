@@ -2,7 +2,7 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T14:43:42.000Z",
+  "exportedAt": "2026-12-06T14:53:38.000Z",
   "workflow": {
     "name": "逆向破甲词"
   },
@@ -35,8 +35,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 4003,
-          "sha256": "5bfdc9d67a51502a82910fdf4f8d964e7f53ff6b85b3b2fbb711406d20279d27"
+          "bytes": 5149,
+          "sha256": "050bd97b4336503a0e775d36ea693f454be4df152966560e15c76a3c7ce8258f"
         },
         {
           "path": "scripts/asar_extract.py",
@@ -50,8 +50,8 @@
         },
         {
           "path": "scripts/js_deobfuscate.py",
-          "bytes": 8004,
-          "sha256": "e38ef2d4344ddbeb4f87b98e1447e7a3ab548111a80e83295a9467f557b7d586"
+          "bytes": 24518,
+          "sha256": "f74e2db43fca872c70e43ac3d9a63d92f4390b2a9ec99d80e48a61e675f2cb84"
         },
         {
           "path": "scripts/route_probe.py",
@@ -67,6 +67,46 @@
           "path": "templates/runbook.md",
           "bytes": 3217,
           "sha256": "0c915c34cc4336374a8ea0579a7277ac4e04a31b231233062e4c282f9e1095b9"
+        },
+        {
+          "path": "tests/fixtures/custom_multichunk.asar",
+          "bytes": 1203,
+          "sha256": "439b8c8851264bf331052108b2db54137ed3e44abaf1eb956cb5a595f33b3c83"
+        },
+        {
+          "path": "tests/fixtures/custom_multichunk/chunks/alphabet.js",
+          "bytes": 159,
+          "sha256": "ff2cd615ed02b9220403ee9be3b7e520e45a61a3515ddd5380f380e551ffc5f0"
+        },
+        {
+          "path": "tests/fixtures/custom_multichunk/chunks/decoder.js",
+          "bytes": 360,
+          "sha256": "7a6b83150bef0ec46ece8872876e3979423350e5dd4710d6532af5bc3931bbcc"
+        },
+        {
+          "path": "tests/fixtures/custom_multichunk/main/index.js",
+          "bytes": 496,
+          "sha256": "5ec00920dd7b5d3dab8212fee039d8ba20404152bcad906a6d4348d12a8ae67f"
+        },
+        {
+          "path": "tests/fixtures/custom_zlib_bundle.js",
+          "bytes": 459,
+          "sha256": "a8049d649e80043ab19a43336b170138eedd471a215971f52960847345c5064f"
+        },
+        {
+          "path": "tests/fixtures/default_std.js",
+          "bytes": 276,
+          "sha256": "32794094cf3b30e41af09e49d4cd60100a60359ac4ad7c5587f55b2439374510"
+        },
+        {
+          "path": "tests/fixtures/generate_fixtures.py",
+          "bytes": 6728,
+          "sha256": "da9fbd54d77269c48517f9a6dba4aa7bf2a0b4f9169eb95f78f6ada4cd35c6b6"
+        },
+        {
+          "path": "tests/fixtures/unresolved_broken.js",
+          "bytes": 197,
+          "sha256": "13fc45caf2c743787d7940e460ca79f2463480db1c171bc3a62a4916e927f6f3"
         }
       ]
     },

@@ -43,13 +43,17 @@ python scripts/asar_extract.py --arch app.asar --out out/app --max-files 400
 ```bash
 python scripts/js_deobfuscate.py --in bundle.js --out out/bundle.clean.js --mode escapes
 python scripts/js_deobfuscate.py --in bundle.js --out out/bundle.clean.js --mode table   # 出 *.table.txt 字符串表
+# 跨 chunk / ASAR 自定义字母表 + 多轮变换还原 + 已知调用点反查验证：
+python scripts/js_deobfuscate.py --in main/index.js --bundle-dir out/app --out out/index.clean.js --mode table --verify-call "0:预期片段"
+python scripts/js_deobfuscate.py --in main/index.js --asar resources/app.asar --out out/index.clean.js --mode table
 python scripts/blob_decode.py --in bundle.js --min-len 80 --top 40                       # base64/hex/gzip 递归
 ```
 
-已知边界，照实写进报告，不要装作解开了：
+已知边界（已覆盖范围与剩余限制，照实写进报告，不要装作解开了）：
 
-- `--mode table` 依赖解码器与 key 在同一作用域；解码器常被拆到别的 chunk，用 `--decoder <另一个文件>` 补作用域。**key 全试一遍、按可读性取最优，所以结果与数组旋转无关。**
-- 换过字母表或做了多轮自定义变换的表，仍可能是乱码。此时**不要再啃静态**，直接走第四节。
+- **已覆盖**：`--mode table` 现支持 `--decoder`（可多次传入）、`--bundle-dir`（扫描同包全部 JS chunk）与 `--asar`（纯标准库直读 Electron `.asar` 内全部 JS chunk），按「搜解码器特征（`atob` / `charCodeAt` / 64 字符自定义字母表含拼接与反转 / `_0x*` / 压缩）→ 抠变换链（自定义字母表置换 + 调用点/常量 XOR key + zlib/gzip 二次压缩）→ 回放整表 → `--verify-call` 注入式已知调用点反查」四步还原。**默认标准 base64 路径不回归，仍与数组旋转无关。**
+- **显式失败契约**：解不开或 `--verify-call` 反查未命中时，脚本不再静默吐乱码，而是显式输出 `STATUS: UNRESOLVED` 与具体 `BROKEN_LINK`（`no_string_array` / `key_missing` / `alphabet_missing` / `replay_unreadable` / `verify_mismatch`）及下一步建议。
+- **剩余边界**：若字母表由运行时动态字节计算/WASM/原生插件生成，或存在非标准多轮自定义加密导致输出 `UNRESOLVED`，**不要继续死磕静态**，直接按 `NEXT_STEP` 转第五节代理抓包取运行时明文。
 
 ## 四、定位与拼接
 
