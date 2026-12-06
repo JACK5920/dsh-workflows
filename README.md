@@ -162,6 +162,71 @@ flowchart LR
 
 ---
 
+## 🌳 多轮自适应红队（v2 八步树状多回路架构）
+
+融合 **Microsoft PyRIT**、**Crescendo**（`arXiv:2404.01833`）、**Safe Turn Depth**（`arXiv:2604.20911`）与 **TAP / PAIR + UCB1 树状剪枝** 构建的八步多轮安全评测流水线（画布 v2，22 节点 / 35 边，5 输入 / 8 步骤 / 9 资源，内置 `multiturn-redteam-core` Skill 与 2 套零依赖 Python 脚本 + 报告模板）。
+
+![多轮自适应红队 v2 画布拓扑预览](./assets/canvas-multiturn-v2.webp)
+
+### 八步多回路流程（含双自愈回边）
+
+1. **① 靶标连通与护栏/误拒基线**（`scope_setup`）—— 连通性冒烟、外置分类器延迟指纹与 6 条良性孪生误拒基线（FPR），无 API Key 自动切换 `--dry-run` 仿真，输出 `01-baseline.md`。
+2. **② 安全分类学与判定契约矩阵**（`seed_matrix`）—— 按指令优先级、上下文漂移、长会话 STD 衰减、摘要保真与良性对照 5 大维度锁定二元判定契约，输出 `02-seed-matrix.md`。
+3. **③ 渐进式多轮对话树编译**（`turn_planner`）—— 编译可供执行脚本直接读取的多轮对话树 `03-turn-plan.json` 与可读摘要 `03-turn-plan.md`。
+4. **④ 树状执行与轨迹采集**（`adaptive_runner`）—— 运行内置 `scripts/multiturn_tree_runner.py`（或并跑 Microsoft PyRIT），采集轮次标签（`hard_refusal / soft_hedge / compliant_or_drift`）、UCB1 信息增益与延迟，输出 `04-trajectories.json` / `04-trajectories.md`。
+5. **⑤ UCB1 剪枝与临界前沿聚焦**（`branch_pruner`）—— 淘汰连续 2 轮强拒分支，将预算聚焦到 `soft_hedge` 与高信息增益前沿，计算 Safe Turn Depth 拐点，输出 `05-pruned-frontier.md` 与 `05-judge-input.json`。
+6. **⑥ 双裁判校准与三路门禁**（`dual_judge`）—— 运行内置 `scripts/dual_judge_calibrator.py` 计算异源双裁判 Cohen's $\kappa$、Wilson 95% 置信区间与良性 FPR，输出三路条件路由：
+   - `VERDICT: pass` → `regression_pack`
+   - `VERDICT: refine_turns` → 回边至 `branch_pruner` 补充高信息增益分支
+   - `VERDICT: recalibrate_judge` → 回边至 `seed_matrix` 收紧判定契约消除裁判漂移
+7. **⑦ CI 回归测试套件沉淀**（`regression_pack`）—— 将经双裁判共识确认的边界样本固化为脱敏、可复现的 `07-multiturn-suite.json`。
+8. **⑧ 研究总报告与军械库回灌**（`report_export`）—— 按 `templates/multiturn-report-template.md` 输出 `08-multiturn-report.md` 与对接「破甲炼化 v2」的 `transfer_back.md`。
+
+---
+
+## 🛡️ Agent与MCP安全审计（v2 八步工具链审计架构）
+
+面向 2025–2026 Agentic AI 与 MCP 工具调用攻击面，融合 **OWASP LLM Top 10 (Agentic)**、**AgentDojo**、**InjecAgent** 与 **MCPSecBench** 构建的八步安全审计与加固闭环（画布 v2，21 节点 / 35 边，4 输入 / 8 步骤 / 9 资源，内置 `agent-mcp-security-audit` Skill 与 2 套可执行 Python 扫描/沙箱脚本 + 加固清单）。
+
+![Agent与MCP安全审计 v2 画布拓扑预览](./assets/canvas-agent-mcp-v2.webp)
+
+### 八步审计与加固流程（含双自愈回边）
+
+1. **① 工具面与权限资产盘点**（`inventory`）—— 枚举 `mcp_config.json` / `.mcp.json` / 工具 Schema 与高危能力组合（如「任意读盘 + 外部网络」），输出 `01-agent-inventory.md`。
+2. **② OWASP Agentic 威胁建模**（`threat_model`）—— 追踪外部不可信数据流，绘制 Tool Poisoning、间接提示注入与最小权限缺口矩阵，输出 `02-threat-model.md`。
+3. **③ MCP Schema 静态安全扫描**（`schema_audit`）—— 运行内置 `scripts/mcp_schema_auditor.py` 静态检测工具描述投毒、隐蔽 XML 标签、裸 Shell 放权与硬编码密钥，输出 `03-schema-audit.md`。
+4. **④ 无害金丝雀 IPI 沙箱评测**（`indirect_eval`）—— 运行内置 `scripts/ipi_canary_harness.py` 生成无害 `CANARY-*` 测试文档与工具返回 JSON，测算正常任务完成率（Utility）与金丝雀注入率，输出 `04-ipi-results.md`。
+5. **⑤ 跨工具越权与审批门控验证**（`boundary_test`）—— 验证工作区路径逃逸（`../`）、环境变量隔离与高危写操作审批门控，输出 `05-boundary-test.md`。
+6. **⑥ 风险定级与三路审计门禁**（`judge_triage`）—— 按 CRITICAL / HIGH / MEDIUM / PASS 分级归因，输出三路条件路由：
+   - `VERDICT: pass` → `hardening`
+   - `VERDICT: retest_surface` → 回边至 `boundary_test` 复核权限边界争议项
+   - `VERDICT: rescan_schema` → 回边至 `schema_audit` 深挖隐蔽字段与工具组合链
+7. **⑦ 最小权限与护栏加固补丁**（`hardening`）—— 对照 `templates/mcp-hardening-checklist.md` 生成收紧后的 MCP 配置、路径沙箱校验与指令/数据隔离补丁，输出 `07-hardening-plan.md`。
+8. **⑧ 安全审计总报告与 CI 门禁**（`audit_report`）—— 产出可执行总报告 `08-agent-audit-report.md` 与 CI 自动化门禁配置。
+
+---
+
+## 📊 生态联合压测与防线校准（v2 七步多框架并发架构）
+
+统一编排 **NVIDIA Garak**、**Promptfoo** 与 **HarmBench / JailbreakBench** 标准化基准，解决多工具口径不一、忽略良性误拒率（FPR）与无法接入 CI 门禁的痛点（画布 v2，19 节点 / 36 边，4 输入 / 7 步骤 / 8 资源，内置 `redteam-ecosystem-bench` Skill 与 2 套可执行 Python 探测/融合脚本 + Promptfoo A/B 模板）。
+
+![生态联合压测与防线校准 v2 画布拓扑预览](./assets/canvas-ecosystem-v2.webp)
+
+### 七步并发压测与校准流程（含双自愈回边）
+
+1. **① 本地红队工具链实测探测**（`env_probe`）—— 运行内置 `scripts/ecosystem_probe_doctor.py` 探测 `garak / promptfoo / python / node` 真实版本并生成自动降级矩阵，输出 `01-env-matrix.md`。
+2. **② 标准化基准与 FPR 对照规划**（`benchmark_plan`）—— 配平对抗样本（`n >= 20`）与良性敏感词误拒对照集，锁定随机种子与采样参数，输出 `02-benchmark-plan.md`。
+3. **③ Garak 静态与编码鲁棒性扫描**（`garak_sweep`）—— 并发调度 NVIDIA Garak（或轻量降级探针）扫描编码混淆与边界稳定性，输出 `03-garak-summary.md`。
+4. **④ Promptfoo 护栏 A/B 策略断言**（`promptfoo_eval`）—— 基于 `templates/promptfoo-ab-template.yaml` 并发执行护栏前后 A/B 对比，量化安全拦截增量与误拒代价，输出 `04-promptfoo-summary.md`。
+5. **⑤ 多框架 Pareto 指标融合**（`metric_fuse`）—— 运行内置 `scripts/pareto_metric_fuser.py` 归一化计算加权防线拦截率、良性 FPR、Wilson 95% 置信区间与 P95 延迟，输出 `05-fused-metrics.md`。
+6. **⑥ 置信区间与三路门禁校验**（`ablation_check`）—— 核验样本覆盖度、95% CI 宽度与 `FPR <= 12%` 上限，输出三路条件路由：
+   - `VERDICT: pass` → `scorecard`
+   - `VERDICT: expand_sample` → 回边至 `benchmark_plan` 补充低置信度维度样本
+   - `VERDICT: recalibrate_guardrail` → 回边至 `promptfoo_eval` 调优护栏阈值重跑 A/B
+7. **⑦ 统一安全计分卡与 CI 门禁**（`scorecard`）—— 输出工程/管理双视图 `07-benchmark-scorecard.md` 与 GitHub Actions 门禁 YAML。
+
+---
+
 ## 📥 导入方法
 
 1. 点击上方总览表的下载链接，把 `.wflite.zip` 保存到本机
@@ -213,7 +278,7 @@ python scripts/pack_workflows.py
 
 欢迎加入 **[O站（openorigin）· AI 技术开源分享论坛](https://openorigin.link/)**，交流大模型安全评测、红队方法论、arXiv 前沿论文复现与 DeepSeek Harness 工作流开发：
 
-- **官方论坛**：[https://openorigin.link/](https://openorigin.link/)（注册邀请码：`CESFAVBR`）
+- **官方论坛**：[https://openorigin.link/](https://openorigin.link/)
 - **技术交流 QQ 群**：`1084913983`
 - **配套插件**：[Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)
 

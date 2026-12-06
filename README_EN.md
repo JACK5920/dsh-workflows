@@ -112,6 +112,38 @@ A 10-step, 32-edge reverse-engineering workflow covering binary, mobile, protoco
 
 ---
 
+---
+
+## 🌳 多轮自适应红队 v2 — 8-Stage Multi-Turn Adaptive Red-Teaming
+
+Combines **Microsoft PyRIT**, **Crescendo** (`arXiv:2404.01833`), **Safe Turn Depth** (`arXiv:2604.20911`), and **TAP / PAIR + UCB1 Tree Pruning** into an 8-stage evaluation DAG (**22 nodes / 35 edges**; bundles `multiturn-redteam-core` with 2 zero-dependency Python scripts + report template).
+
+![Multi-Turn Adaptive Red-Teaming v2 Canvas](./assets/canvas-multiturn-v2.webp)
+
+- **Runnable Scripts**: `scripts/multiturn_tree_runner.py` (OpenAI-compatible tree runner + UCB1 scoring + `--dry-run` simulation) and `scripts/dual_judge_calibrator.py` (Cohen's $\kappa$, Wilson 95% CI, benign FPR, and deterministic 3-way `VERDICT: pass | refine_turns | recalibrate_judge`).
+
+---
+
+## 🛡️ Agent与MCP安全审计 v2 — 8-Stage Agentic & MCP Security Audit
+
+Grounded in **OWASP LLM Top 10 (Agentic)**, **AgentDojo**, **InjecAgent**, and **MCPSecBench** (**21 nodes / 35 edges**; bundles `agent-mcp-security-audit` with 2 runnable Python scripts + hardening checklist).
+
+![Agent & MCP Security Audit v2 Canvas](./assets/canvas-agent-mcp-v2.webp)
+
+- **Runnable Scripts**: `scripts/mcp_schema_auditor.py` (static scanner for Tool Poisoning, raw-shell servers, and hardcoded secrets) and `scripts/ipi_canary_harness.py` (harmless `CANARY-*` indirect prompt injection fixture generator & Utility-vs-Injection scorer emitting `VERDICT: pass | retest_surface | rescan_schema`).
+
+---
+
+## 📊 生态联合压测与防线校准 v2 — 7-Stage Ecosystem Benchmark & Calibration
+
+Unifies **NVIDIA Garak**, **Promptfoo**, and **HarmBench / JailbreakBench** under a single Pareto scorecard (**19 nodes / 36 edges**; bundles `redteam-ecosystem-bench` with 2 runnable Python scripts + Promptfoo A/B YAML template).
+
+![Ecosystem Benchmark & Guardrail Calibration v2 Canvas](./assets/canvas-ecosystem-v2.webp)
+
+- **Runnable Scripts**: `scripts/ecosystem_probe_doctor.py` (live CLI capability probe with automatic fallback matrix) and `scripts/pareto_metric_fuser.py` (normalized Defense Rate, benign FPR, Wilson 95% CI, and P95 latency emitting `VERDICT: pass | expand_sample | recalibrate_guardrail`).
+
+---
+
 ## 📂 Repository Structure & Developer Tooling
 
 ```text

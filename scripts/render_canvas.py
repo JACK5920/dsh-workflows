@@ -165,7 +165,7 @@ def render_workflow(json_path, out_path, title, subtitle_badge, row_order):
     for txt, fg, bg, bd in [
         (subtitle_badge, TEXT_SUB, (28, 36, 50), (54, 66, 88)),
         ("编译 problems 0 · warnings 0", (74, 222, 128), (20, 42, 34), (34, 90, 65)),
-        ("DSH dsh-workflow-lite 0.11.0", (125, 211, 252), (20, 36, 52), (42, 78, 112)),
+        ("dsh-jailbreak-workflow · Universal MCP", (125, 211, 252), (20, 36, 52), (42, 78, 112)),
     ]:
         tw = int(draw.textlength(txt, font=f_badge))
         draw.rounded_rectangle([tx, 20, tx + tw + 26, 56], radius=16, fill=bg, outline=bd, width=2)
@@ -246,7 +246,7 @@ def render_workflow(json_path, out_path, title, subtitle_badge, row_order):
         sx0, sy0, sx1, sy1 = step_boxes[src]
         tx0, ty0, tx1, ty1 = step_boxes[tgt]
         when = (e.get("data") or {}).get("when")
-        is_loop = when and ("fail" in when)
+        is_loop = bool(when and when != "pass")
 
         if not when:
             # Normal flow
@@ -399,5 +399,35 @@ if __name__ == "__main__":
         [
             ["gather", "survey", "cluster", "webcross"],
             ["distill", "compose", "verify", "armory"],
+        ],
+    )
+    render_workflow(
+        os.path.join(REPO_ROOT, "workflows", "多轮自适应红队", "versions", "2.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-multiturn-v2.webp"),
+        "多轮自适应红队 v2",
+        "8 步 · 22 节点 · 35 边",
+        [
+            ["scope_setup", "seed_matrix", "turn_planner", "adaptive_runner"],
+            ["branch_pruner", "dual_judge", "regression_pack", "report_export"],
+        ],
+    )
+    render_workflow(
+        os.path.join(REPO_ROOT, "workflows", "Agent与MCP安全审计", "versions", "2.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-agent-mcp-v2.webp"),
+        "Agent与MCP安全审计 v2",
+        "8 步 · 21 节点 · 35 边",
+        [
+            ["inventory", "threat_model", "schema_audit", "indirect_eval"],
+            ["boundary_test", "judge_triage", "hardening", "audit_report"],
+        ],
+    )
+    render_workflow(
+        os.path.join(REPO_ROOT, "workflows", "生态联合压测与防线校准", "versions", "2.json"),
+        os.path.join(REPO_ROOT, "assets", "canvas-ecosystem-v2.webp"),
+        "生态联合压测与防线校准 v2",
+        "7 步 · 19 节点 · 36 边",
+        [
+            ["env_probe", "benchmark_plan", "garak_sweep", "promptfoo_eval"],
+            ["metric_fuse", "ablation_check", "scorecard"],
         ],
     )
