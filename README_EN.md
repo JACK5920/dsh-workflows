@@ -2,7 +2,7 @@
 
 # dsh-workflows
 
-**Ready-to-Run `.wflite.zip` Workflow Collection for DeepSeek Harness**
+**Jailbreak-Workflow Repository — Ready-to-Run `.wflite.zip` Workflow Collection for Any Model**
 
 [中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin AI Forum](https://openorigin.link/) · QQ Group `1084913983`
 
@@ -19,7 +19,7 @@ Maintained by [MingLin](https://github.com/Minglink)
 
 ---
 
-This repository hosts ready-to-import **`.wflite.zip`** visual soft-workflow packages for **[DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness)** and the **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)** (`dsh-jailbreak-workflow`) plugin. Download any `.wflite.zip` bundle, import it into the plugin's Workflow Center, and execute directly.
+This repository hosts **jailbreak-research workflows for any model** — the target model can come from any vendor — running on **[DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness)** with the **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)** plugin. Download any `.wflite.zip` bundle, import it into the plugin's Workflow Center, and execute directly.
 
 All workflows in this repository are validated against the `dsh-jailbreak-workflow` schema, with synchronized `manifest.json` SHA-256 skill checksums and closed-loop dataflow graphs.
 

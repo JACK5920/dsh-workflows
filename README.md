@@ -2,7 +2,7 @@
 
 # dsh-workflows
 
-**工作流仓库 —— 面向 DeepSeek Harness 的现成 `.wflite.zip` 工作流合集**
+**破甲工作流仓库 —— 面向所有大模型的现成 `.wflite.zip` 工作流合集**
 
 **中文** | [English](./README_EN.md) | [AI 检索索引 (`llms.txt`)](./llms.txt) · [O站（openorigin）AI 开源论坛](https://openorigin.link/) · QQ 群 `1084913983`
 
@@ -20,7 +20,7 @@
 
 ---
 
-这里存放配合 **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)**（`dsh-jailbreak-workflow`）插件使用的现成工作流包（`.wflite.zip`），下载后导入插件即可直接运行。全仓工作流已通过 统一工作流 结构校验、Skill 哈希同步与数据流闭环检查。
+这里存放**面向所有大模型的破甲研究工作流**：目标模型可以是任意厂商的任意模型，宿主是 **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** + **[dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)** 插件。每个 `.wflite.zip` 下载后导入插件即可直接运行。全仓工作流已通过 统一工作流 结构校验、Skill 哈希同步与数据流闭环检查。
 
 > [!TIP]
 > 还没装插件？去 [dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow) 看安装方法——网页版一条命令装好。

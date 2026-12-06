@@ -1,6 +1,6 @@
 # dsh-workflows
 
-> Ready-to-run `.wflite.zip` visual workflow packages for DeepSeek Harness (`dsh-jailbreak-workflow`), covering AI safety / LLM red-teaming research, structured prompt taxonomy refinement, and reverse engineering.
+> Ready-to-run `.wflite.zip` jailbreak-research workflow packs for any LLM, hosted on DeepSeek Harness (`dsh-jailbreak-workflow`), covering AI safety / LLM red-teaming research, structured prompt taxonomy refinement, and reverse engineering.
 
 ## Documentation
 - [README.md](./README.md): Primary Chinese documentation covering all three workflows, import steps, and architecture tables.
