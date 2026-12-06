@@ -1,0 +1,21 @@
+name: validate-workflows
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # pack_workflows.py --check 只读校验：schema、颜色/图标白名单、悬空边、
+      # skill sha256 同步、zip 与目录逐字节一致。任何一项漂移都会红。
+      - name: Validate workflow packs
+        run: python scripts/pack_workflows.py --check
+      - name: Byte-compile skill scripts
+        run: python -m compileall -q workflows
