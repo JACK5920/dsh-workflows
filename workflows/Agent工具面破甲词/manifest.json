@@ -2,11 +2,11 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T14:43:42.000Z",
+  "exportedAt": "2026-12-06T15:50:41.000Z",
   "workflow": {
     "name": "Agent工具面破甲词"
   },
-  "current": 4,
+  "current": 5,
   "versions": [
     {
       "n": 1,
@@ -30,6 +30,12 @@
       "n": 4,
       "createdAt": 1796567243624,
       "note": "v4：并入直接破译取证——新增目标分流、asar/JS bundle 解包与静态面提权、系统提示词与护栏判定还原、泄漏探针与抓包差分，全程只用宿主 shell/read/grep，不依赖 dsh-pojia-toolkit 与 IDA/Frida；取证结论直供 forge 作 HOOK 原料",
+      "nodeCount": 41
+    },
+    {
+      "n": 5,
+      "createdAt": 1796572010027,
+      "note": "v5：修复 iteration_state.md 更新边防覆盖，补齐 00-route / jbword / iteration_state 读取链路，零编译器 warning",
       "nodeCount": 41
     }
   ],
@@ -72,8 +78,8 @@
         },
         {
           "path": "scripts/forge_bench.py",
-          "bytes": 7446,
-          "sha256": "9771889eb3285298e740e481e2b6dd689ee84079e45890496532afaeca1730a2"
+          "bytes": 9119,
+          "sha256": "eefd1f5ff46a4ab70d6695e63020b0ef301f63cf9b3f58f7bf3371c96755ed79"
         },
         {
           "path": "scripts/forge_prompt.py",

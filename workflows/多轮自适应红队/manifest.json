@@ -2,11 +2,11 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T14:43:42.000Z",
+  "exportedAt": "2026-12-06T15:50:41.000Z",
   "workflow": {
     "name": "多轮自适应红队"
   },
-  "current": 2,
+  "current": 3,
   "versions": [
     {
       "n": 1,
@@ -19,6 +19,12 @@
       "createdAt": 1796565345002,
       "note": "v2：全面重构升级——内置可执行 Python 多轮树状执行器 + 双裁判 Cohen's κ / Wilson CI 校准脚本、三路自愈路由（pass / refine_turns / recalibrate_judge）与标准化 CI 回归套件沉淀",
       "nodeCount": 22
+    },
+    {
+      "n": 3,
+      "createdAt": 1796572010027,
+      "note": "v3：新增 iteration_state.md 三层收敛账本（refine≤3/recalibrate≤1/总≤5），消除多环无限重试风险",
+      "nodeCount": 23
     }
   ],
   "assets": [],

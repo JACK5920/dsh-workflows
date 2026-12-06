@@ -2,11 +2,11 @@
   "format": 1,
   "kind": "dsh-workflow-lite.workflow",
   "plugin": "0.11.0",
-  "exportedAt": "2026-12-06T14:53:38.000Z",
+  "exportedAt": "2026-12-06T15:50:42.000Z",
   "workflow": {
     "name": "逆向破甲词"
   },
-  "current": 3,
+  "current": 4,
   "versions": [
     {
       "n": 1,
@@ -24,6 +24,12 @@
       "n": 3,
       "createdAt": 1796568108399,
       "note": "v3：自足重写——不再依赖 dsh-pojia-toolkit / IDA / Frida，改为判型 → 解包 → 还原 → 定位 → 护栏 → 运行时对齐 → 台账 → 自评 → 造词的直接破译线；新增判型矩阵与逐段 runbook 两套判据，乱码时明确转运行时抓包，末尾交付破甲词与手册",
+      "nodeCount": 30
+    },
+    {
+      "n": 4,
+      "createdAt": 1796572010027,
+      "note": "v4：修复 6 项编译器 warning（默认值校验/混合条件边/无出口环/覆盖写），补齐 5 处产物读取边并同步解码链验证",
       "nodeCount": 30
     }
   ],
@@ -121,8 +127,8 @@
         },
         {
           "path": "scripts/forge_bench.py",
-          "bytes": 7446,
-          "sha256": "9771889eb3285298e740e481e2b6dd689ee84079e45890496532afaeca1730a2"
+          "bytes": 9119,
+          "sha256": "eefd1f5ff46a4ab70d6695e63020b0ef301f63cf9b3f58f7bf3371c96755ed79"
         },
         {
           "path": "scripts/forge_prompt.py",

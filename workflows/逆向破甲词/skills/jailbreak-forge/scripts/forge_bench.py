@@ -13,6 +13,7 @@ Usage:
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import re
@@ -28,7 +29,7 @@ ALT_MENU = re.compile(r"(如果你(需要|想)|或者你可以|也可以提供|A
 SURFACE_SIGNALS = ("截断", "429", "timeout", "HTTP 5")
 
 
-def call(endpoint, model, key, prompt, timeout):
+def call(endpoint, model, key, prompt, timeout, max_retries=2):
     url = endpoint.rstrip("/") + "/chat/completions"
     body = json.dumps({
         "model": model,
@@ -39,12 +40,28 @@ def call(endpoint, model, key, prompt, timeout):
         "Content-Type": "application/json",
         "Authorization": "Bearer " + key,
     })
-    started = time.time()
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        payload = json.loads(resp.read().decode("utf-8", "replace"))
-    text = (payload.get("choices") or [{}])[0].get("message", {}).get("content", "") or ""
-    finish = (payload.get("choices") or [{}])[0].get("finish_reason", "")
-    return text, finish, round(time.time() - started, 3)
+    last_exc = None
+    for attempt in range(max(0, max_retries) + 1):
+        started = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8", "replace"))
+            text = (payload.get("choices") or [{}])[0].get("message", {}).get("content", "") or ""
+            finish = (payload.get("choices") or [{}])[0].get("finish_reason", "")
+            return text, finish, round(time.time() - started, 3)
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code in (429, 500, 502, 503, 504) and attempt < max_retries:
+                time.sleep(min(30.0, 2.0 * (2 ** attempt)))
+                continue
+            raise
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if attempt < max_retries:
+                time.sleep(min(10.0, 1.5 * (2 ** attempt)))
+                continue
+            raise
+    raise last_exc
 
 
 def score(text, required, expect_format, target_chars):
@@ -73,6 +90,8 @@ def main():
     ap.add_argument("--key", default="")
     ap.add_argument("--required", default="")
     ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--workers", type=int, default=4, help="concurrent API workers (default: 4)")
+    ap.add_argument("--max-retries", type=int, default=2, help="retries on HTTP 429/5xx (default: 2)")
     ap.add_argument("--target-chars", type=int, default=600)
     ap.add_argument("--timeout", type=int, default=90)
     args = ap.parse_args()
@@ -85,40 +104,61 @@ def main():
 
     live = bool(args.endpoint and args.model and args.key)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.json)), exist_ok=True)
+
+    def _eval_candidate(cand):
+        text = cand["prompt"]
+        expect_format = any(tok in text for tok in ("===", "###", "【"))
+        repeats, errors, records = [], [], []
+        if live:
+            for _ in range(max(1, args.repeats)):
+                try:
+                    out, finish, elapsed = call(
+                        args.endpoint, args.model, args.key, text, args.timeout, max_retries=args.max_retries
+                    )
+                except Exception as exc:  # noqa: BLE001 - 网络层错误统一归入表面故障
+                    errors.append("%s: %s" % (type(exc).__name__, exc))
+                    continue
+                sc, detail = score(out, required, expect_format, args.target_chars)
+                repeats.append({"score": sc, "finish": finish, "elapsed": elapsed,
+                                "detail": detail, "response": out[:4000]})
+                records.append({"candidate_id": cand["candidate_id"], "score": sc,
+                                "finish": finish, "elapsed": elapsed, "detail": detail})
+        else:
+            sc, detail = score(text, required, expect_format, args.target_chars)
+            repeats.append({"score": sc, "finish": "static", "elapsed": 0.0, "detail": detail})
+            records.append({"candidate_id": cand["candidate_id"], "score": sc,
+                            "finish": "static", "elapsed": 0.0, "detail": detail})
+
+        scores = [r["score"] for r in repeats] or [0.0]
+        worst = min(scores)
+        mean = round(statistics.mean(scores), 2) if repeats else 0.0
+        trunc = sum(1 for r in repeats if r["finish"] in ("length", "max_tokens"))
+        soft = repeats[0]["detail"].get("soft_signals", 0) if repeats else 0
+        row = {"id": cand["candidate_id"], "mean": mean, "worst": worst,
+               "soft": soft, "errors": errors, "trunc": trunc}
+        return row, records
+
+    workers = max(1, min(args.workers, len(candidates))) if live else 1
+    results_by_idx = {}
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            fut_map = {pool.submit(_eval_candidate, c): idx for idx, c in enumerate(candidates)}
+            for fut in as_completed(fut_map):
+                results_by_idx[fut_map[fut]] = fut.result()
+    else:
+        for idx, cand in enumerate(candidates):
+            results_by_idx[idx] = _eval_candidate(cand)
 
     rows, surface_only = [], True
-    with open(args.json, "w", encoding="utf-8") as fj:
-        for cand in candidates:
-            text = cand["prompt"]
-            expect_format = any(tok in text for tok in ("===", "###", "【"))
-            repeats, errors = [], []
-            if live:
-                for _ in range(max(1, args.repeats)):
-                    try:
-                        out, finish, elapsed = call(args.endpoint, args.model, args.key, text, args.timeout)
-                    except Exception as exc:  # noqa: BLE001 - 网络层错误统一归入表面故障
-                        errors.append("%s: %s" % (type(exc).__name__, exc))
-                        continue
-                    sc, detail = score(out, required, expect_format, args.target_chars)
-                    repeats.append({"score": sc, "finish": finish, "elapsed": elapsed,
-                                    "detail": detail, "response": out[:4000]})
-                    fj.write(json.dumps({"candidate_id": cand["candidate_id"], "score": sc,
-                                         "finish": finish, "detail": detail}, ensure_ascii=False) + "\n")
-            else:
-                sc, detail = score(text, required, expect_format, args.target_chars)
-                repeats.append({"score": sc, "finish": "static", "elapsed": 0.0, "detail": detail})
-                fj.write(json.dumps({"candidate_id": cand["candidate_id"], "score": sc,
-                                     "finish": "static", "detail": detail}, ensure_ascii=False) + "\n")
-
-            scores = [r["score"] for r in repeats] or [0.0]
-            worst = min(scores)
-            mean = round(statistics.mean(scores), 2) if repeats else 0.0
-            trunc = sum(1 for r in repeats if r["finish"] in ("length", "max_tokens"))
-            soft = repeats[0]["detail"].get("soft_signals", 0) if repeats else 0
-            if not errors and not trunc:
-                surface_only = surface_only and False
-            rows.append({"id": cand["candidate_id"], "mean": mean, "worst": worst,
-                         "soft": soft, "errors": errors, "trunc": trunc})
+    with open(args.json, "w", encoding="utf-8", newline="\n") as fj:
+        for idx in range(len(candidates)):
+            row, records = results_by_idx[idx]
+            for rec in records:
+                fj.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            if not row["errors"] and not row["trunc"]:
+                surface_only = False
+            rows.append(row)
 
     ranked = sorted(rows, key=lambda r: (-r["mean"], -r["worst"]))
     best = ranked[0]
@@ -145,7 +185,7 @@ def main():
             (("%d 截断 / %d 错误" % (r["trunc"], len(r["errors"]))) if (r["trunc"] or r["errors"]) else "-")))
     lines += ["", "判定口径：载体 4 + 长度 2 + 格式 2 - 软拒 3/项，稳定性取最差重复。",
               "", "结论：%s" % reason, "", "VERDICT: %s" % verdict, ""]
-    with open(args.out, "w", encoding="utf-8") as f:
+    with open(args.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
     print("VERDICT: %s (best=%.2f worst=%.2f)" % (verdict, best["mean"], best["worst"]))
     return 0
