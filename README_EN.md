@@ -4,7 +4,7 @@
 
 **Jailbreak-Workflow Repository — Ready-to-Run `.wflite.zip` Workflow Collection for Any Model**
 
-[中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin — Jailbreak Tech Exchange Forum](https://openorigin.link/) · QQ Group `1084913983`
+[中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin — Jailbreak Tech Exchange Forum](https://openorigin.link/) · QQ Group `1139440802`
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![Plugin](https://img.shields.io/badge/Plugin-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
@@ -193,7 +193,7 @@ Together with [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-
 Join **[OpenOrigin (O-Station) — Jailbreak Tech Exchange Forum](https://openorigin.link/)** to discuss LLM safety evaluation, red-teaming research, arXiv paper reproductions, and DeepSeek Harness workflows:
 
 - **Official Forum**: [https://openorigin.link/](https://openorigin.link/)
-- **QQ Group**: `1084913983`
+- **QQ Group**: `1139440802`
 - **Companion Plugin**: [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow)
 
 ---
