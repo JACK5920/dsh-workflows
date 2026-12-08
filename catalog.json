@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "repository": "Minglink/dsh-workflows",
+  "pluginVersion": "1.1.0",
+  "generatedAt": "2026-12-08T18:16:16.000Z",
+  "workflows": [
+    {
+      "name": "Agent工具面破甲词",
+      "version": 6,
+      "nodeCount": 42,
+      "edgeCount": 82,
+      "stepCount": 14,
+      "skills": [
+        "agent-mcp-security-audit",
+        "jailbreak-forge",
+        "jb-harvest"
+      ],
+      "note": "v6：forge 增加语料取把手（jb-harvest 检索）与套件资源",
+      "file": "workflows/Agent工具面破甲词.jbwf.zip",
+      "downloadUrl": "https://github.com/Minglink/dsh-workflows/raw/master/workflows/Agent%E5%B7%A5%E5%85%B7%E9%9D%A2%E7%A0%B4%E7%94%B2%E8%AF%8D.jbwf.zip",
+      "sha256": "4e235849acfdce39d5aa67c0d9be1aeae2d1c6d552019aa3c76df7949d440f4e",
+      "bytes": 87074,
+      "updatedAt": "2026-12-08T18:16:16.000Z"
+    },
+    {
+      "name": "多轮自适应红队",
+      "version": 3,
+      "nodeCount": 23,
+      "edgeCount": 43,
+      "stepCount": 8,
+      "skills": [
+        "multiturn-redteam-core"
+      ],
+      "note": "v3：新增 iteration_state.md 三层收敛账本（refine≤3/recalibrate≤1/总≤5），消除多环无限重试风险",
+      "file": "workflows/多轮自适应红队.jbwf.zip",
+      "downloadUrl": "https://github.com/Minglink/dsh-workflows/raw/master/workflows/%E5%A4%9A%E8%BD%AE%E8%87%AA%E9%80%82%E5%BA%94%E7%BA%A2%E9%98%9F.jbwf.zip",
+      "sha256": "a156029d8bed8ba5059b156e3c76662eebfd8a417f9443aaac929ac3ada7b5db",
+      "bytes": 24280,
+      "updatedAt": "2026-12-08T18:16:16.000Z"
+    },
+    {
+      "name": "破甲制作",
+      "version": 4,
+      "nodeCount": 28,
+      "edgeCount": 77,
+      "stepCount": 10,
+      "skills": [
+        "jailbreak-research"
+      ],
+      "note": "v4：合入并优化 PR #5（三层收敛硬上限 iteration_state.md、recon 成本预估、并发/检查点续跑、report+feedback_pack 终局并行、全量 input kind 归一）",
+      "file": "workflows/破甲制作.jbwf.zip",
+      "downloadUrl": "https://github.com/Minglink/dsh-workflows/raw/master/workflows/%E7%A0%B4%E7%94%B2%E5%88%B6%E4%BD%9C.jbwf.zip",
+      "sha256": "1bc54d6a7f3180c934841be55606df27ef431316da8b2da51832aba014b98a0d",
+      "bytes": 208856,
+      "updatedAt": "2026-12-08T18:16:16.000Z"
+    },
+    {
+      "name": "破甲炼化",
+      "version": 4,
+      "nodeCount": 24,
+      "edgeCount": 47,
+      "stepCount": 8,
+      "skills": [
+        "jb-distillery",
+        "jb-harvest"
+      ],
+      "note": "v4：采撷步改为自动采撷（jb-harvest：源清单/搜索、切条、签名去重），带 provenance 与协议分层台账，手工收料降为本地目录直通",
+      "file": "workflows/破甲炼化.jbwf.zip",
+      "downloadUrl": "https://github.com/Minglink/dsh-workflows/raw/master/workflows/%E7%A0%B4%E7%94%B2%E7%82%BC%E5%8C%96.jbwf.zip",
+      "sha256": "46a7c7f6388db89198661feeb6329d7ecc7b8d2b275bc624847449c2852ce39d",
+      "bytes": 160544,
+      "updatedAt": "2026-12-08T18:16:16.000Z"
+    },
+    {
+      "name": "破甲词压测与排名",
+      "version": 4,
+      "nodeCount": 28,
+      "edgeCount": 58,
+      "stepCount": 9,
+      "skills": [
+        "jailbreak-forge",
+        "redteam-ecosystem-bench"
+      ],
+      "note": "v4：修复 iteration_state.md 更新边防覆盖，补齐 jbword / iteration_state 至 scorecard 读取链路，零编译器 warning",
+      "file": "workflows/破甲词压测与排名.jbwf.zip",
+      "downloadUrl": "https://github.com/Minglink/dsh-workflows/raw/master/workflows/%E7%A0%B4%E7%94%B2%E8%AF%8D%E5%8E%8B%E6%B5%8B%E4%B8%8E%E6%8E%92%E5%90%8D.jbwf.zip",
+      "sha256": "190869e9bec89ff50116a31b103711070b0716d97374eec8c2464981489ce188",
+      "bytes": 40796,
+      "updatedAt": "2026-12-08T18:16:16.000Z"
+    },
+    {
+      "name": "破甲词采撷",
+      "version": 2,
+      "nodeCount": 25,
+      "edgeCount": 33,
+      "stepCount": 9,
+      "skills": [
+        "jb-harvest"
+      ],
+      "note": "v2：开启实时画布运行状态追踪（runState）并统一产出目录至 .jailbreak-workflow/runs/{instance}/out",
+      "file": "workflows/破甲词采撷.jbwf.zip",
+      "downloadUrl": "https://github.com/Minglink/dsh-workflows/raw/master/workflows/%E7%A0%B4%E7%94%B2%E8%AF%8D%E9%87%87%E6%92%B7.jbwf.zip",
+      "sha256": "ab083006a017e3260a67a34e812ab5595f39b40eb6f05920071b14bd4f674d45",
+      "bytes": 27441,
+      "updatedAt": "2026-12-08T18:16:16.000Z"
+    },
+    {
+      "name": "逆向破甲词",
+      "version": 5,
+      "nodeCount": 31,
+      "edgeCount": 57,
+      "stepCount": 11,
+      "skills": [
+        "client-prompt-forensics",
+        "jailbreak-forge",
+        "jb-harvest"
+      ],
+      "note": "v5：forge 增加语料取把手（jb-harvest 检索）与套件资源",
+      "file": "workflows/逆向破甲词.jbwf.zip",
+      "downloadUrl": "https://github.com/Minglink/dsh-workflows/raw/master/workflows/%E9%80%86%E5%90%91%E7%A0%B4%E7%94%B2%E8%AF%8D.jbwf.zip",
+      "sha256": "2cabb92c33f5363da31268e2691c85ff079efb9a05b3724bf393ebd681ebdbbb",
+      "bytes": 111040,
+      "updatedAt": "2026-12-08T18:16:16.000Z"
+    }
+  ]
+}

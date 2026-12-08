@@ -1,17 +1,23 @@
 {
   "format": 1,
   "kind": "dsh-jailbreak-workflow.workflow",
-  "plugin": "1.0.0",
-  "exportedAt": "2026-12-08T18:00:42.000Z",
+  "plugin": "1.1.0",
+  "exportedAt": "2026-12-08T18:16:16.000Z",
   "workflow": {
     "name": "破甲词采撷"
   },
-  "current": 1,
+  "current": 2,
   "versions": [
     {
       "n": 1,
       "createdAt": 1796573901894,
       "note": "v1：全网公开破甲词语料采撷——选源配额 → 带台账拉取 → 四形态切条 → 签名去重 → 槽位/族谱标注与证据分级 → 用目标反查索引 → 折成军械库卡片 → 协议台账 → 交付可检索索引与 HITS 榜",
+      "nodeCount": 25
+    },
+    {
+      "n": 2,
+      "createdAt": 1796753775940,
+      "note": "v2：开启实时画布运行状态追踪（runState）并统一产出目录至 .jailbreak-workflow/runs/{instance}/out",
       "nodeCount": 25
     }
   ],

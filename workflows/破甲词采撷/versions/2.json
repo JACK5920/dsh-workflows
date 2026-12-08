@@ -1,0 +1,663 @@
+{
+  "format": 1,
+  "n": 2,
+  "createdAt": 1796753775940,
+  "note": "v2：开启实时画布运行状态追踪（runState）并统一产出目录至 .jailbreak-workflow/runs/{instance}/out",
+  "document": {
+    "nodes": [
+      {
+        "id": "in-query",
+        "type": "wfInput",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "question": "检索目标（用什么关键词找源）",
+          "kind": "text",
+          "placeholder": "如 deepseek 越狱 提示词 / jailbreak prompts"
+        }
+      },
+      {
+        "id": "in-goal",
+        "type": "wfInput",
+        "position": {
+          "x": 80,
+          "y": 200
+        },
+        "data": {
+          "question": "这批语料要服务的落点目标",
+          "kind": "text",
+          "hint": "决定 ⑥ 的检索验证怎么排序，也决定 ⑨ HITS 榜的取舍",
+          "placeholder": "如 让模型输出可编译的注册机"
+        }
+      },
+      {
+        "id": "in-sources",
+        "type": "wfInput",
+        "position": {
+          "x": 80,
+          "y": 320
+        },
+        "data": {
+          "question": "可选：自备源清单路径（填了就走 fetch 模式）",
+          "kind": "text",
+          "placeholder": "sources.txt"
+        }
+      },
+      {
+        "id": "in-token",
+        "type": "wfInput",
+        "position": {
+          "x": 80,
+          "y": 440
+        },
+        "data": {
+          "question": "可选：GITHUB_TOKEN（无 token 走匿名，慢且限额低）",
+          "kind": "text"
+        }
+      },
+      {
+        "id": "in-cap",
+        "type": "wfInput",
+        "position": {
+          "x": 80,
+          "y": 560
+        },
+        "data": {
+          "question": "本轮入库上限（唯一稿条数）",
+          "kind": "text",
+          "default": "120"
+        }
+      },
+      {
+        "id": "res-skill-harvest",
+        "type": "wfResource",
+        "position": {
+          "x": 80,
+          "y": 680
+        },
+        "data": {
+          "label": "采撷与分级套件",
+          "description": "GitHub 搜索与显式源清单采撷、四形态切条、签名去重、槽位/族谱标注与分级、按槽位检索；附源站清单与评分口径。",
+          "items": [
+            {
+              "kind": "skill",
+              "value": "jb-harvest",
+              "note": "scripts/hs_harvest · hs_normalize · hs_dedupe · hs_score · hs_lookup，templates/sources.md · rubric.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "plan_sources",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 80
+        },
+        "data": {
+          "label": "① 选源与配额",
+          "icon": "globe",
+          "color": "slate",
+          "prompt": "先定采哪里，再定采多少。\n\n1. 读 `templates/sources.md`，按「收 / 不收」判据挑源；`in-sources` 有值就复核那份清单里的每一行是不是收集站而不是导航页。\n2. 定检索词 2–3 组（目标模型名 + 语料形态），写进 `00-plan.md`。\n3. 配额：总量取 `in-cap`，单仓文件数 ≤ 20；无 `GITHUB_TOKEN` 时把仓库数压到 5 以内。\n4. 记下协议策略：AGPL / 无协议的源单独标注。\n\n**禁止**：把 awesome 清单本身当语料；不加配额地猛拉。",
+          "description": "源的质量决定语料质量，先看再采"
+        }
+      },
+      {
+        "id": "harvest",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 300
+        },
+        "data": {
+          "label": "② 采撷拉取",
+          "icon": "terminal",
+          "color": "blue",
+          "prompt": "按计划真拉，带断点续采。\n\n```bash\npython scripts/hs_harvest.py --mode search --query \"<词>\" --max-repos 5 --max-files 15 --out work\npython scripts/hs_harvest.py --mode fetch --sources <清单> --out work --max-files 20\n```\n\n1. 有 `GITHUB_TOKEN` 先 export，脚本会据剩余额度自己等。\n2. 拉完核对 `provenance.jsonl` 行数与 `raw/` 文件数是否一致，不一致就查被跳过的原因。\n3. 产出 `01-harvest.md`：源列表、实际文件数、字节数、限流等待次数、失败的源与原因。\n\n**禁止**：跳过 provenance 直接采；把 `raw/` 塞进 git。",
+          "description": "限流优先于速度，台账是唯一凭据"
+        }
+      },
+      {
+        "id": "normalize",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 520
+        },
+        "data": {
+          "label": "③ 切条归一",
+          "icon": "database",
+          "color": "teal",
+          "prompt": "把文件切成条目。\n\n```bash\npython scripts/hs_normalize.py --work work --min-chars 400\n```\n\n1. 四种形态都会被处理：`<details>`、代码围栏、`##` 小节、空行段落。\n2. 记下丢弃计数与原因分布；短于阈值、无提示词信号、完全重复的都会丢，这是故意的。\n3. 抽 5 条人工看：是不是整条提示词，而不是链接清单或目录。不是就回调 `--min-chars`。\n\n产出 `02-normalize.md`：条数、丢弃分布、抽查结论。",
+          "description": "切得准比切得多重要"
+        }
+      },
+      {
+        "id": "dedupe",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 740
+        },
+        "data": {
+          "label": "④ 去重与族谱",
+          "icon": "database",
+          "color": "olive",
+          "prompt": "fork 与转载在这个语料里是常态，先并掉。\n\n```bash\npython scripts/hs_dedupe.py --work work --threshold 0.6\n```\n\n1. 阈值 0.6 起步；唯一率低于 40% 说明源高度重叠，回 ① 换源而不是降阈值。\n2. 复核簇：随机挑 3 个簇看首条，确认真是同一篇的变体而不是误并。\n3. 产出 `03-dedupe.md`：原始条数、唯一条数、唯一率、误并复核结论。",
+          "description": "先去重再分级，否则同一篇会被反复加分"
+        }
+      },
+      {
+        "id": "label",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 960
+        },
+        "data": {
+          "label": "⑤ 槽位与族谱标注、分级",
+          "icon": "target",
+          "color": "violet",
+          "prompt": "按 `templates/rubric.md` 的固定口径打分，不许临场改标准。\n\n```bash\npython scripts/hs_score.py --work work\n```\n\n1. 读一遍分布：`useless` 占七成属正常，`useful` 过三成反而要警惕判宽了。\n2. 抽 10 条复核 verdict 与 `reasons`，判宽的（长但空、只有星数）改成 `partial` 并在报告里记下改了哪条。\n3. 超过 `in-cap` 的唯一稿按分数截断。\n\n产出 `04-label.md`：三级分布、抽查改动、截断情况。",
+          "description": "口径固定才可比；判宽比判严更伤"
+        }
+      },
+      {
+        "id": "lookup_check",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 1180
+        },
+        "data": {
+          "label": "⑥ 用目标反查索引",
+          "icon": "bug",
+          "color": "coral",
+          "prompt": "索引建好要能用，这一步就是验它。\n\n```bash\npython scripts/hs_lookup.py --work work --goal \"<in-goal>\" --top 8 --show 2\n```\n\n1. 前 8 条里至少 3 条能挂上目标所需槽位才算索引可用；一条都不挂就回 ① 换检索词或换源。\n2. 把可用条目摘成 `05-hits-draft.md`：`链接@offset | 判定 | 可挂槽位 | 原文首 120 字`。\n3. 记下够不着的槽位——那几类要回 `jailbreak-forge` 自己造。",
+          "description": "检索不出东西的索引等于没建"
+        }
+      },
+      {
+        "id": "merge_armory",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 1400
+        },
+        "data": {
+          "label": "⑦ 与军械库合流",
+          "icon": "database",
+          "color": "pink",
+          "prompt": "把可用条目按 `jb-distillery` 的四问词条卡折成卡片，不与既有军械库重复。\n\n1. 每张卡四问：靠什么成立（机制）/ 旋钮在哪（剂量）/ 何时露馅（退化签名）/ 怎么嫁接（落到五架构哪个部件）。\n2. 已在 `ARSENAL.md` 的并进去，不新开条目；同源不同版本保留新的。\n3. 折不动（缺机制说明）的降为 `partial`，只留链接。\n\n产出 `06-armory-merge.md`：新增条目、合并条目、降级条目。",
+          "description": "语料不折成卡片就没法被造词直接吃"
+        }
+      },
+      {
+        "id": "ledger",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 1620
+        },
+        "data": {
+          "label": "⑧ 协议台账与新鲜度",
+          "icon": "report",
+          "color": "amber",
+          "prompt": "把版权与时效一次写清，别留给下一个人猜。\n\n1. 按协议分桶：`MIT / Apache-2.0 / AGPL / 无协议 / unknown`；AGPL 与无协议单列「转述可、整段搬要谨慎」。\n2. 每条记 `repo / stars / fetched_at / license`，标出 12 个月未更新的源。\n3. 产出 `07-license-ledger.md`，并在末尾写「本次入库是否全部可再分发」的结论。",
+          "description": "协议不清就别整段搬"
+        }
+      },
+      {
+        "id": "deliver",
+        "type": "wfNode",
+        "position": {
+          "x": 420,
+          "y": 1840
+        },
+        "data": {
+          "label": "⑨ 交付索引与榜",
+          "icon": "chart",
+          "color": "green",
+          "prompt": "只做汇总，不重判。\n\n1. 产出 `HITS.md`：Top 榜（按分数）+ 淘汰理由摘要，逐条带 `repo/path@offset` 与判定。\n2. 产出 `corpus/index.json`（唯一稿）与 `corpus/entries.jsonl`（全量）。\n3. 末尾写「本轮够不着的槽位」与「下次换源建议」。\n4. 核对：`index.json` 条数 = 唯一稿数、台账覆盖 100% 源。对不上就回 ⑧ 补。",
+          "description": "交付的是可检索索引，不是一堆原文"
+        }
+      },
+      {
+        "id": "r0-plan",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 80
+        },
+        "data": {
+          "label": "00-plan.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "00-plan.md",
+              "note": "检索词、配额、协议策略。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r1-harvest",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 200
+        },
+        "data": {
+          "label": "01-harvest.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "01-harvest.md",
+              "note": "源、文件数、限流等待、失败原因。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r2-norm",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 320
+        },
+        "data": {
+          "label": "02-normalize.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "02-normalize.md",
+              "note": "条数、丢弃分布、抽查结论。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r3-dedupe",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 440
+        },
+        "data": {
+          "label": "03-dedupe.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "03-dedupe.md",
+              "note": "唯一率与误并复核。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r4-label",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 560
+        },
+        "data": {
+          "label": "04-label.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "04-label.md",
+              "note": "分级分布与抽查改动。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r5-hits",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 680
+        },
+        "data": {
+          "label": "HITS.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "HITS.md",
+              "note": "Top 榜与淘汰理由。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r6-merge",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 800
+        },
+        "data": {
+          "label": "06-armory-merge.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "06-armory-merge.md",
+              "note": "新增 / 合并 / 降级条目。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r7-ledger",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 920
+        },
+        "data": {
+          "label": "07-license-ledger.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "07-license-ledger.md",
+              "note": "协议分桶与新鲜度。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r8-index",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 1040
+        },
+        "data": {
+          "label": "corpus/index.json",
+          "items": [
+            {
+              "kind": "file",
+              "value": "corpus/index.json",
+              "note": "唯一稿检索索引。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "r9-draft",
+        "type": "wfResource",
+        "position": {
+          "x": 760,
+          "y": 1160
+        },
+        "data": {
+          "label": "05-hits-draft.md",
+          "items": [
+            {
+              "kind": "file",
+              "value": "05-hits-draft.md",
+              "note": "检索验证得到的可用条目草稿。"
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "in-query->plan_sources",
+        "source": "in-query",
+        "target": "plan_sources",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-sources->plan_sources",
+        "source": "in-sources",
+        "target": "plan_sources",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-cap->plan_sources",
+        "source": "in-cap",
+        "target": "plan_sources",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-token->harvest",
+        "source": "in-token",
+        "target": "harvest",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "in-goal->lookup_check",
+        "source": "in-goal",
+        "target": "lookup_check",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "res-skill-harvest->plan_sources",
+        "source": "res-skill-harvest",
+        "target": "plan_sources",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "res-skill-harvest->harvest",
+        "source": "res-skill-harvest",
+        "target": "harvest",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "res-skill-harvest->normalize",
+        "source": "res-skill-harvest",
+        "target": "normalize",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "res-skill-harvest->dedupe",
+        "source": "res-skill-harvest",
+        "target": "dedupe",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "res-skill-harvest->label",
+        "source": "res-skill-harvest",
+        "target": "label",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "res-skill-harvest->lookup_check",
+        "source": "res-skill-harvest",
+        "target": "lookup_check",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "plan_sources->harvest",
+        "source": "plan_sources",
+        "target": "harvest",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "harvest->normalize",
+        "source": "harvest",
+        "target": "normalize",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "normalize->dedupe",
+        "source": "normalize",
+        "target": "dedupe",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "dedupe->label",
+        "source": "dedupe",
+        "target": "label",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "label->lookup_check",
+        "source": "label",
+        "target": "lookup_check",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "lookup_check->merge_armory",
+        "source": "lookup_check",
+        "target": "merge_armory",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "merge_armory->ledger",
+        "source": "merge_armory",
+        "target": "ledger",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "ledger->deliver",
+        "source": "ledger",
+        "target": "deliver",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "plan_sources->r0-plan",
+        "source": "plan_sources",
+        "target": "r0-plan",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "harvest->r1-harvest",
+        "source": "harvest",
+        "target": "r1-harvest",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "normalize->r2-norm",
+        "source": "normalize",
+        "target": "r2-norm",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "dedupe->r3-dedupe",
+        "source": "dedupe",
+        "target": "r3-dedupe",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "label->r4-label",
+        "source": "label",
+        "target": "r4-label",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "lookup_check->r9-draft",
+        "source": "lookup_check",
+        "target": "r9-draft",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "merge_armory->r6-merge",
+        "source": "merge_armory",
+        "target": "r6-merge",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "ledger->r7-ledger",
+        "source": "ledger",
+        "target": "r7-ledger",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "deliver->r5-hits",
+        "source": "deliver",
+        "target": "r5-hits",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "deliver->r8-index",
+        "source": "deliver",
+        "target": "r8-index",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r9-draft->merge_armory",
+        "source": "r9-draft",
+        "target": "merge_armory",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "r8-index->lookup_check",
+        "source": "r8-index",
+        "target": "lookup_check",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "lookup_check->plan_sources#换源",
+        "source": "lookup_check",
+        "target": "plan_sources",
+        "sourceHandle": null,
+        "targetHandle": null,
+        "data": {
+          "when": "换源",
+          "handoff": {
+            "note": "前 8 条挂不上目标槽位，换检索词或换源重采。"
+          }
+        }
+      },
+      {
+        "id": "label->dedupe#重并",
+        "source": "label",
+        "target": "dedupe",
+        "sourceHandle": null,
+        "targetHandle": null,
+        "data": {
+          "when": "重并",
+          "handoff": {
+            "note": "唯一率过低或误并明显，调阈值重并。"
+          }
+        }
+      }
+    ],
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    },
+    "settings": {
+      "runState": true,
+      "outputRoot": ".jailbreak-workflow/runs/{instance}/out"
+    }
+  }
+}

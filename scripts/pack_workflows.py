@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Validate dsh-jailbreak-workflow (1.0.0) workflows, sync manifests, and pack .jbwf.zip.
+"""Validate dsh-jailbreak-workflow (1.1.0) workflows, sync manifests/catalog.json, and pack .jbwf.zip.
 
 Usage:
-    python scripts/pack_workflows.py          # Validate, update manifest.json, repack .jbwf.zip
+    python scripts/pack_workflows.py          # Validate, update manifest.json + catalog.json, repack .jbwf.zip
     python scripts/pack_workflows.py --check  # Read-only validation (exit non-zero on mismatch)
 """
 
@@ -14,15 +14,18 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import zipfile
 from datetime import datetime, timezone
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOWS_DIR = os.path.join(REPO_ROOT, "workflows")
+CATALOG_PATH = os.path.join(REPO_ROOT, "catalog.json")
 
-DSH_PLUGIN_VERSION = "1.0.0"
+DSH_PLUGIN_VERSION = "1.1.0"
 PACK_KIND = "dsh-jailbreak-workflow.workflow"
 PACK_EXT = ".jbwf.zip"
+RAW_BASE_URL = "https://github.com/Minglink/dsh-workflows/raw/master/workflows"
 VALID_COLORS = {"blue", "green", "amber", "coral", "teal", "pink", "olive", "violet", "slate"}
 VALID_ICONS = {"idea", "target", "terminal", "bug", "test", "database", "chart", "globe", "chat", "mail", "report"}
 IGNORE_DIRS = {"__pycache__", ".git", ".work"}
@@ -121,13 +124,16 @@ def process_workflow(wf, check_only=False):
         return [f"{wf}: no versions/*.json found"], ""
 
     versions_meta = []
-    latest_nodes, latest_edges = 0, 0
+    latest_nodes, latest_edges, latest_steps = 0, 0, 0
     for vf in vfiles:
         vnum = int(os.path.splitext(os.path.basename(vf))[0])
         vdata = json.load(open(vf, encoding="utf-8"))
         verrs, ncnt, ecnt = validate_version_doc(wf, vnum, vdata)
         errors.extend(verrs)
         latest_nodes, latest_edges = ncnt, ecnt
+        latest_steps = sum(
+            1 for n in vdata.get("document", {}).get("nodes", []) if n.get("type") == "wfNode"
+        )
         versions_meta.append({
             "n": vnum,
             "createdAt": vdata.get("createdAt", 0),
@@ -183,7 +189,24 @@ def process_workflow(wf, check_only=False):
                         if actual[k] != v:
                             errors.append(f"{wf}{PACK_EXT}: content differs for {k}")
         summary = f"[CHECK] {wf}: v{versions_meta[-1]['n']} ({latest_nodes} nodes / {latest_edges} edges)"
-        return errors, summary
+        catalog_item = None
+        if os.path.isfile(zpath):
+            zbytes = open(zpath, "rb").read()
+            catalog_item = {
+                "name": wf,
+                "version": manifest.get("current", versions_meta[-1]["n"]),
+                "nodeCount": latest_nodes,
+                "edgeCount": latest_edges,
+                "stepCount": latest_steps,
+                "skills": [s["name"] for s in new_skills],
+                "note": versions_meta[-1].get("note", ""),
+                "file": f"workflows/{wf}{PACK_EXT}",
+                "downloadUrl": f"{RAW_BASE_URL}/{urllib.parse.quote(wf + PACK_EXT)}",
+                "sha256": hashlib.sha256(zbytes).hexdigest(),
+                "bytes": len(zbytes),
+                "updatedAt": manifest.get("exportedAt", ""),
+            }
+        return errors, summary, catalog_item
 
     # Sync manifest.json
     manifest["format"] = 1
@@ -205,11 +228,38 @@ def process_workflow(wf, check_only=False):
             zf.writestr(f"{wf}/{rel}", read_bytes(fp))
             file_count += 1
 
+    zbytes = open(zpath, "rb").read()
+    catalog_item = {
+        "name": wf,
+        "version": manifest["current"],
+        "nodeCount": latest_nodes,
+        "edgeCount": latest_edges,
+        "stepCount": latest_steps,
+        "skills": [s["name"] for s in new_skills],
+        "note": versions_meta[-1].get("note", ""),
+        "file": f"workflows/{wf}{PACK_EXT}",
+        "downloadUrl": f"{RAW_BASE_URL}/{urllib.parse.quote(wf + PACK_EXT)}",
+        "sha256": hashlib.sha256(zbytes).hexdigest(),
+        "bytes": len(zbytes),
+        "updatedAt": manifest["exportedAt"],
+    }
+
     summary = (
         f"[PACKED] {wf}: plugin={DSH_PLUGIN_VERSION}, current=v{manifest['current']}, "
         f"nodes={latest_nodes}, edges={latest_edges}, zip_files={file_count}"
     )
-    return errors, summary
+    return errors, summary, catalog_item
+
+
+def build_catalog(items):
+    generated_at = max((item.get("updatedAt", "") for item in items), default="")
+    return {
+        "format": 1,
+        "repository": "Minglink/dsh-workflows",
+        "pluginVersion": DSH_PLUGIN_VERSION,
+        "generatedAt": generated_at,
+        "workflows": items,
+    }
 
 
 def main():
@@ -218,12 +268,29 @@ def main():
     args = parser.parse_args()
 
     all_errors = []
+    catalog_items = []
     for wf in discover_workflows():
-        errs, summary = process_workflow(wf, check_only=args.check)
+        errs, summary, item = process_workflow(wf, check_only=args.check)
         print(summary)
         for e in errs:
             print(f"  ERROR: {e}")
         all_errors.extend(errs)
+        if item is not None:
+            catalog_items.append(item)
+
+    expected_catalog = build_catalog(catalog_items)
+    if args.check:
+        if not os.path.isfile(CATALOG_PATH):
+            all_errors.append("catalog.json: missing (run python scripts/pack_workflows.py)")
+        else:
+            actual_catalog = json.load(open(CATALOG_PATH, encoding="utf-8"))
+            if actual_catalog != expected_catalog:
+                all_errors.append("catalog.json: out of sync with packed .jbwf.zip workflows")
+    else:
+        with open(CATALOG_PATH, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(expected_catalog, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(f"[CATALOG] catalog.json ({len(catalog_items)} workflows)")
 
     if all_errors:
         print(f"\nFailed with {len(all_errors)} error(s).")

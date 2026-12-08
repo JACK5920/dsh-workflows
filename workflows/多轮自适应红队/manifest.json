@@ -1,8 +1,8 @@
 {
   "format": 1,
   "kind": "dsh-jailbreak-workflow.workflow",
-  "plugin": "1.0.0",
-  "exportedAt": "2026-12-08T18:00:42.000Z",
+  "plugin": "1.1.0",
+  "exportedAt": "2026-12-08T18:16:16.000Z",
   "workflow": {
     "name": "多轮自适应红队"
   },

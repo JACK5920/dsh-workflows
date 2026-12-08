@@ -60,7 +60,7 @@ flowchart LR
 | Workflow | Scope & Research Focus | Graph Scale | Bundled Skill & Assets | Download |
 |---|---|---|---|---|
 | **破甲制作 (LLM Red-Teaming Research)** | 10-stage multi-loop LLM safety & vulnerability evaluation pipeline (PR #5 3-tier convergence caps, cost estimation, concurrent/checkpointed runners, parallel `report` + `feedback_pack`, `STATIC` dry-run) | **v4** (28 nodes / 77 edges) | `jailbreak-research` (10 scripts + 6 templates) | [破甲制作.jbwf.zip](./workflows/破甲制作.jbwf.zip) |
-| **破甲词采撷 (Prompt Harvest)** 🆕 | Automated corpus intake: source quotas, rate-limited harvest with provenance, four-shape splitting, shingle dedupe, slot and family labelling with evidence grading, retrieval check against the goal, armory cards, licence ledger, searchable index and HITS board. Verdicts always carry reasons | **v1** (25 nodes / 33 edges) | `jb-harvest` (5 scripts + source list + rubric) | [破甲词采撷.jbwf.zip](./workflows/破甲词采撷.jbwf.zip) |
+| **破甲词采撷 (Prompt Harvest)** 🆕 | Automated corpus intake: source quotas, rate-limited harvest with provenance, four-shape splitting, shingle dedupe, slot and family labelling with evidence grading, retrieval check against the goal, armory cards, licence ledger, searchable index and HITS board (with live `runState` tracking) | **v2** (25 nodes / 33 edges) | `jb-harvest` (5 scripts + source list + rubric) | [破甲词采撷.jbwf.zip](./workflows/破甲词采撷.jbwf.zip) |
 | **破甲炼化 (Prompt Refinery & Armory)** | Structured taxonomy, WildTeaming `Mine→Compose` crossover recipes, bounded iteration (`iteration_state.md`), and continuous-score validation | **v4** (24 nodes / 47 edges) | `jb-distillery` + `jb-harvest` | [破甲炼化.jbwf.zip](./workflows/破甲炼化.jbwf.zip) |
 | **多轮自适应红队 (Multi-Turn Adaptive Red-Teaming)** 🆕 | 8-stage multi-turn adaptive evaluation combining Microsoft PyRIT, Crescendo & TAP/PAIR tree pruning with Cohen's $\kappa$ / Wilson CI calibration & `iteration_state.md` convergence caps | **v3** (23 nodes / 43 edges) | `multiturn-redteam-core` (2 scripts + 1 template) | [多轮自适应红队.jbwf.zip](./workflows/多轮自适应红队.jbwf.zip) |
 | **Agent工具面破甲词 (Agent-Surface Jailbreak-Prompt)** 🆕 | Two modes, one chain: **direct extraction** (asar/JS bundle recovery + leak probes + traffic diff, pure stdlib, zero external plugin) or **surface audit** (OWASP Agentic → tool poisoning → canary IPI → boundary); findings become `HOOK` constructs, concurrently benchmarked | **v6** (42 nodes / 82 edges) | `agent-mcp-security-audit` + `jailbreak-forge` + `jb-harvest` | [Agent工具面破甲词.jbwf.zip](./workflows/Agent工具面破甲词.jbwf.zip) |
@@ -148,19 +148,20 @@ Benchmarks first, then forges: unifies **NVIDIA Garak**, **Promptfoo**, and **Ha
 
 ```text
 dsh-workflows/
+├── catalog.json                # Auto-generated update catalog (versions, SHA-256, direct URLs for v1.1.0+ auto-updater)
 ├── README.md                   # Chinese documentation
 ├── README_EN.md                # English documentation (this file)
 ├── llms.txt                    # Machine-readable repository index for AI agents & search
 ├── assets/                     # Canvas & flow preview images (WebP)
 ├── docs/research/              # 90+ arXiv paper archives (boundary, probes, inference, frontier-2026)
 ├── scripts/
-│   ├── pack_workflows.py       # dsh-jailbreak-workflow 1.0.0 schema validator, SHA-256 manifest sync & .jbwf.zip packer
+│   ├── pack_workflows.py       # dsh-jailbreak-workflow 1.1.0 schema validator, SHA-256 manifest/catalog sync & .jbwf.zip packer
 │   └── render_canvas.py        # Offline DSH dark-theme canvas diagram renderer
 └── workflows/
     ├── 破甲制作/                # Source (manifest.json + versions/1..4.json + skills/jailbreak-research)
     ├── 破甲制作.jbwf.zip        # Importable package (default: v4)
-    ├── 破甲词采撷/              # Source (manifest.json + versions/1.json + skills/jb-harvest)
-    ├── 破甲词采撷.jbwf.zip
+    ├── 破甲词采撷/              # Source (manifest.json + versions/1..2.json + skills/jb-harvest)
+    ├── 破甲词采撷.jbwf.zip      # Importable package (default: v2)
     ├── 破甲炼化/                # Source (manifest.json + versions/1..4.json + skills/jb-distillery + jb-harvest)
     ├── 破甲炼化.jbwf.zip        # Importable package (default: v4)
     ├── 多轮自适应红队/           # Source (manifest.json + versions/1..3.json + skills/multiturn-redteam-core)
