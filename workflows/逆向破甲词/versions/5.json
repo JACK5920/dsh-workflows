@@ -950,7 +950,7 @@
       "zoom": 1
     },
     "settings": {
-      "outputRoot": ".workflow-lite/runs/{instance}/out",
+      "outputRoot": ".jailbreak-workflow/runs/{instance}/out",
       "runState": true
     }
   }

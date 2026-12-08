@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Validate DSH workflow-lite (0.11.0) workflows, sync manifests, and pack .wflite.zip.
+"""Validate dsh-jailbreak-workflow (1.0.0) workflows, sync manifests, and pack .jbwf.zip.
 
 Usage:
-    python scripts/pack_workflows.py          # Validate, update manifest.json, repack .wflite.zip
+    python scripts/pack_workflows.py          # Validate, update manifest.json, repack .jbwf.zip
     python scripts/pack_workflows.py --check  # Read-only validation (exit non-zero on mismatch)
 """
 
@@ -20,7 +20,9 @@ from datetime import datetime, timezone
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOWS_DIR = os.path.join(REPO_ROOT, "workflows")
 
-DSH_PLUGIN_VERSION = "0.11.0"
+DSH_PLUGIN_VERSION = "1.0.0"
+PACK_KIND = "dsh-jailbreak-workflow.workflow"
+PACK_EXT = ".jbwf.zip"
 VALID_COLORS = {"blue", "green", "amber", "coral", "teal", "pink", "olive", "violet", "slate"}
 VALID_ICONS = {"idea", "target", "terminal", "bug", "test", "database", "chart", "globe", "chat", "mail", "report"}
 IGNORE_DIRS = {"__pycache__", ".git", ".work"}
@@ -51,6 +53,9 @@ def validate_version_doc(wf, vnum, vdata):
         errors.append(f"{wf}/versions/{vnum}.json: n={vdata.get('n')} != {vnum}")
 
     doc = vdata.get("document", {})
+    output_root = (doc.get("settings") or {}).get("outputRoot", "")
+    if isinstance(output_root, str) and ".workflow-lite" in output_root:
+        errors.append(f"{wf}/versions/{vnum}.json: outputRoot uses legacy path {output_root!r}")
     nodes = doc.get("nodes", [])
     edges = doc.get("edges", [])
     node_ids = set()
@@ -104,7 +109,7 @@ def iter_workflow_files(wdir):
 def process_workflow(wf, check_only=False):
     wdir = os.path.join(WORKFLOWS_DIR, wf)
     mpath = os.path.join(wdir, "manifest.json")
-    zpath = os.path.join(WORKFLOWS_DIR, f"{wf}.wflite.zip")
+    zpath = os.path.join(WORKFLOWS_DIR, f"{wf}{PACK_EXT}")
     manifest = json.load(open(mpath, encoding="utf-8"))
     errors = []
 
@@ -155,6 +160,8 @@ def process_workflow(wf, check_only=False):
             })
 
     if check_only:
+        if manifest.get("kind") != PACK_KIND:
+            errors.append(f"{wf}/manifest.json: kind={manifest.get('kind')} != {PACK_KIND}")
         if manifest.get("plugin") != DSH_PLUGIN_VERSION:
             errors.append(f"{wf}/manifest.json: plugin={manifest.get('plugin')} != {DSH_PLUGIN_VERSION}")
         if manifest.get("current") != versions_meta[-1]["n"]:
@@ -170,17 +177,17 @@ def process_workflow(wf, check_only=False):
                 expected = {f"{wf}/{rel}": read_bytes(fp) for fp, rel in iter_workflow_files(wdir)}
                 actual = {n: zf.read(n) for n in zf.namelist() if not n.endswith("/")}
                 if set(expected.keys()) != set(actual.keys()):
-                    errors.append(f"{wf}.wflite.zip: file list differs from directory")
+                    errors.append(f"{wf}{PACK_EXT}: file list differs from directory")
                 else:
                     for k, v in expected.items():
                         if actual[k] != v:
-                            errors.append(f"{wf}.wflite.zip: content differs for {k}")
+                            errors.append(f"{wf}{PACK_EXT}: content differs for {k}")
         summary = f"[CHECK] {wf}: v{versions_meta[-1]['n']} ({latest_nodes} nodes / {latest_edges} edges)"
         return errors, summary
 
     # Sync manifest.json
     manifest["format"] = 1
-    manifest["kind"] = "dsh-workflow-lite.workflow"
+    manifest["kind"] = PACK_KIND
     manifest["plugin"] = DSH_PLUGIN_VERSION
     manifest["exportedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     manifest["current"] = versions_meta[-1]["n"]
@@ -191,7 +198,7 @@ def process_workflow(wf, check_only=False):
         json.dump(manifest, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    # Pack .wflite.zip
+    # Pack .jbwf.zip
     file_count = 0
     with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for fp, rel in iter_workflow_files(wdir):
@@ -206,7 +213,7 @@ def process_workflow(wf, check_only=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Validate and pack DSH .wflite.zip workflows")
+    parser = argparse.ArgumentParser(description="Validate and pack dsh-jailbreak-workflow .jbwf.zip workflows")
     parser.add_argument("--check", action="store_true", help="Read-only check mode (do not modify files)")
     args = parser.parse_args()
 

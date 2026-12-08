@@ -1,5 +1,5 @@
 # 统一换行：保证 pack_workflows.py 的字节级 sha256 门禁跨平台可复现
 * text=auto eol=lf
-*.wflite.zip binary
+*.jbwf.zip binary
 *.webp binary
 *.png binary

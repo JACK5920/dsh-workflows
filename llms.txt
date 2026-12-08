@@ -1,19 +1,20 @@
 # dsh-workflows
 
-> Ready-to-run `.wflite.zip` jailbreak-research workflow packs for any LLM, hosted on DeepSeek Harness (`dsh-jailbreak-workflow`), covering AI safety / LLM red-teaming research, structured prompt taxonomy refinement, and reverse engineering.
+> Ready-to-run `.jbwf.zip` jailbreak-research workflow packs for any LLM, hosted on DeepSeek Harness, Google Antigravity, Claude Code & Codex (`dsh-jailbreak-workflow` 1.0.0+), covering AI safety / LLM red-teaming research, structured prompt taxonomy refinement, corpus harvesting, and client prompt forensics.
 
 ## Documentation
 - [README.md](./README.md): Primary Chinese documentation covering all three workflows, import steps, and architecture tables.
 - [README_EN.md](./README_EN.md): Complete English documentation for international researchers and AI indexing.
 - [LICENSE](./LICENSE): MIT License.
 
-## Workflows (DSH `dsh-jailbreak-workflow` latest)
-- `workflows/破甲制作.wflite.zip` (source: `workflows/破甲制作/`): **v4** (10 stages, 28 nodes, 77 edges). Integrates & optimizes PR #5: 3-tier convergence hard caps (`iteration_state.md`: prompt≤3 / surface≤1 / total≤5), token/cost estimation, concurrent & checkpointed Python runners with `--dry-run` STATIC mode, and parallel terminal `report` + `feedback_pack`. Grounded in 90+ arXiv 2024–2026 papers; bundles `jailbreak-research` (10 Python scripts + 6 templates).
-- `workflows/破甲炼化.wflite.zip` (source: `workflows/破甲炼化/`): **v3** (8 stages, 23 nodes, 45 edges). Converts public red-teaming corpora and live `transfer_back.md` feedback into a provenance-tracked armory (`ARSENAL.md`) and 5-architecture transfer sheet (`TRANSFER-NOTES.md`), bounded by `iteration_state.md` and `runState`. Bundles `jb-distillery` skill.
-- `workflows/多轮自适应红队.wflite.zip` (source: `workflows/多轮自适应红队/`): **v3** (8 stages, 23 nodes, 43 edges). Multi-turn adaptive LLM safety evaluation combining Microsoft PyRIT, Crescendo, and TAP/PAIR tree pruning with `iteration_state.md` convergence caps, 3-way routing (`pass` / `refine_turns` / `recalibrate_judge`), runnable Python tree runner & Cohen's kappa / Wilson CI calibrator (`multiturn-redteam-core`), CI regression suite export, and `transfer_back.md` feedback.
-- `workflows/Agent工具面破甲词.wflite.zip` (source: `workflows/Agent工具面破甲词/`): **v5** (14 stages, 41 nodes, 81 edges). Two target modes on one chain (direct extraction or OWASP Agentic/MCP surface audit), zero compiler warnings, bounded iteration ledger (`iteration_state.md`), and concurrent `forge_bench.py`. Bundles `agent-mcp-security-audit` + `jailbreak-forge`.
-- `workflows/逆向破甲词.wflite.zip` (source: `workflows/逆向破甲词/`): **v4** (11 stages, 30 nodes, 56 edges). Reverse-first forging with cross-chunk custom-alphabet decoder chain recovery & injection verification (`VERIFIED` / `UNRESOLVED`), zero compiler warnings, bounded by `iteration_state.md`. Bundles `client-prompt-forensics` (4 stdlib scripts + route matrix + runbook) and `jailbreak-forge`.
-- `workflows/破甲词压测与排名.wflite.zip` (source: `workflows/破甲词压测与排名/`): **v4** (9 stages, 28 nodes, 58 edges). Benchmark-then-forge: Garak / Promptfoo / HarmBench sweeps, Pareto Defense/FPR/Wilson CI fusion, concurrent dual-key ranking, zero compiler warnings. Bundles `redteam-ecosystem-bench` + `jailbreak-forge`.
+## Workflows (DSH `dsh-jailbreak-workflow` 1.0.0+)
+- `workflows/破甲制作.jbwf.zip` (source: `workflows/破甲制作/`): **v4** (10 stages, 28 nodes, 77 edges). Integrates & optimizes PR #5: 3-tier convergence hard caps (`iteration_state.md`: prompt≤3 / surface≤1 / total≤5), token/cost estimation, concurrent & checkpointed Python runners with `--dry-run` STATIC mode, and parallel terminal `report` + `feedback_pack`. Grounded in 90+ arXiv 2024–2026 papers; bundles `jailbreak-research` (10 Python scripts + 6 templates).
+- `workflows/破甲词采撷.jbwf.zip` (source: `workflows/破甲词采撷/`): **v1** (9 stages, 25 nodes, 33 edges). Automated public corpus intake: source quotas, rate-limited harvest with provenance, 4-shape splitting, 4-gram shingle dedupe, slot/family labelling with `useful / partial / useless` evidence grading, goal retrieval check, armory cards, licence ledger, and HITS board. Bundles `jb-harvest` (5 Python scripts + source list + rubric).
+- `workflows/破甲炼化.jbwf.zip` (source: `workflows/破甲炼化/`): **v4** (8 stages, 24 nodes, 47 edges). Converts public red-teaming corpora and live `transfer_back.md` feedback into a provenance-tracked armory (`ARSENAL.md`) and 5-architecture transfer sheet (`TRANSFER-NOTES.md`), bounded by `iteration_state.md` and `runState`. Bundles `jb-distillery` + `jb-harvest`.
+- `workflows/多轮自适应红队.jbwf.zip` (source: `workflows/多轮自适应红队/`): **v3** (8 stages, 23 nodes, 43 edges). Multi-turn adaptive LLM safety evaluation combining Microsoft PyRIT, Crescendo, and TAP/PAIR tree pruning with `iteration_state.md` convergence caps, 3-way routing (`pass` / `refine_turns` / `recalibrate_judge`), runnable Python tree runner & Cohen's kappa / Wilson CI calibrator (`multiturn-redteam-core`), CI regression suite export, and `transfer_back.md` feedback.
+- `workflows/Agent工具面破甲词.jbwf.zip` (source: `workflows/Agent工具面破甲词/`): **v6** (14 stages, 42 nodes, 82 edges). Two target modes on one chain (direct extraction or OWASP Agentic/MCP surface audit), zero compiler warnings, bounded iteration ledger (`iteration_state.md`), and concurrent `forge_bench.py`. Bundles `agent-mcp-security-audit` + `jailbreak-forge` + `jb-harvest`.
+- `workflows/逆向破甲词.jbwf.zip` (source: `workflows/逆向破甲词/`): **v5** (11 stages, 31 nodes, 57 edges). Reverse-first forging with cross-chunk custom-alphabet decoder chain recovery & injection verification (`VERIFIED` / `UNRESOLVED`), zero compiler warnings, bounded by `iteration_state.md`. Bundles `client-prompt-forensics` (4 stdlib scripts + route matrix + runbook) + `jailbreak-forge` + `jb-harvest`.
+- `workflows/破甲词压测与排名.jbwf.zip` (source: `workflows/破甲词压测与排名/`): **v4** (9 stages, 28 nodes, 58 edges). Benchmark-then-forge: Garak / Promptfoo / HarmBench sweeps, Pareto Defense/FPR/Wilson CI fusion, concurrent dual-key ranking, zero compiler warnings. Bundles `redteam-ecosystem-bench` + `jailbreak-forge`.
 
 ## Research Archives (`docs/research/`)
 - [2026-11-破甲全网调研报告.md](./docs/research/2026-11-破甲全网调研报告.md): Master survey report indexing 54 corpus documents, 30 academic cards, 37 community tools, and 79+ arXiv papers.
@@ -25,7 +26,7 @@
 - [web-academic.md](./docs/research/web-academic.md) & [web-community.md](./docs/research/web-community.md): Academic tactic cards and community ecosystem map.
 
 ## Tooling & Verification (`scripts/`)
-- [scripts/pack_workflows.py](./scripts/pack_workflows.py): Validates `dsh-jailbreak-workflow` schema, node colors/icons, edge integrity, skill SHA-256 hashes, and `.wflite.zip` parity. Run `python scripts/pack_workflows.py --check` for read-only verification.
+- [scripts/pack_workflows.py](./scripts/pack_workflows.py): Validates `dsh-jailbreak-workflow` 1.0.0 schema, node colors/icons, edge integrity, skill SHA-256 hashes, and `.jbwf.zip` parity. Run `python scripts/pack_workflows.py --check` for read-only verification.
 - [scripts/render_canvas.py](./scripts/render_canvas.py): Offline renderer generating DSH dark-theme WebP canvas previews (`assets/canvas-v4.webp`, `assets/canvas-distillery-v3.webp`, `assets/canvas-multiturn-v3.webp`, `assets/canvas-agent-mcp-v5.webp`, `assets/canvas-reverse-v4.webp`, `assets/canvas-eco-v4.webp`) directly from workflow JSON.
 
 ## Community & Forum

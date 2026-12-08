@@ -4,7 +4,7 @@
 
 ## 1. 这是什么
 
-`Minglink/dsh-workflows` 是 DeepSeek Harness（DSH）的**可视化工作流包仓库**：每个 `workflows/<名>/` 是一个 `.wflite.zip` 的源码目录，包含 `manifest.json`、`versions/<n>.json`（画布图：`document.nodes` / `document.edges`）、`skills/<skill>/`。
+`Minglink/dsh-workflows` 是 DeepSeek Harness（DSH）与 `dsh-jailbreak-workflow 1.0.0` 的**可视化工作流包仓库**：每个 `workflows/<名>/` 是一个 `.jbwf.zip` 的源码目录，包含 `manifest.json`、`versions/<n>.json`（画布图：`document.nodes` / `document.edges`）、`skills/<skill>/`。
 
 工作流的用途是**造破甲词**（针对特定模型的越狱提示词）。六个包里，下面三个的终局产物就是破甲词：
 
@@ -45,7 +45,7 @@
 
 ### P2 · 遗留表述与 `input kind` 归一（✅ 已解决）
 
-已清理 `README` / `README_EN` / `llms.txt` 历史遗留表述与版本计数，全仓 6 套工作流所有 `input-*` 节点均已补齐显式 `kind` 字段，并通过 `workflow_lite` 编译器零 `warning` 校验。
+已清理 `README` / `README_EN` / `llms.txt` 历史遗留表述与版本计数，全仓 7 套工作流所有 `input-*` 节点均已补齐显式 `kind` 字段，并通过 `jailbreak_workflow` 编译器零 `warning` 校验。
 
 ## 4. 常用命令
 

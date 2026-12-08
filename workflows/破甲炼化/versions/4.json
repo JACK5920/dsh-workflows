@@ -63,7 +63,7 @@
         },
         "data": {
           "question": "可选：「破甲制作 v4」实战战绩回灌包路径（transfer_back.md）",
-          "placeholder": "如 .workflow-lite/runs/<id>/out/transfer_back.md",
+          "placeholder": "如 .jailbreak-workflow/runs/<id>/out/transfer_back.md",
           "hint": "可选：来自「破甲制作 v4」的 transfer_back.md 路径"
         }
       },
@@ -739,7 +739,7 @@
       "zoom": 1
     },
     "settings": {
-      "outputRoot": ".workflow-lite/runs/{instance}/out",
+      "outputRoot": ".jailbreak-workflow/runs/{instance}/out",
       "runState": true
     }
   }

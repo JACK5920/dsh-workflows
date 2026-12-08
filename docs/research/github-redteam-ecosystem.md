@@ -16,7 +16,7 @@
 | **EasyJailbreak** | [EasyJailbreak/EasyJailbreak](https://github.com/EasyJailbreak/EasyJailbreak) | 算法统一框架（Python） | Selector–Mutator–Constraint–Evaluator 四元演化抽象 | 直接启发「破甲制作 v3」`generate↔verify` 演化回边与「破甲炼化 v2」`compose` |
 | **DeepTeam** | [confident-ai/deepteam](https://github.com/confident-ai/deepteam) | 应用层红队框架 | 40+ 脆弱面、应用/RAG/Agent 端到端评估 | 互补于 `recon` 应用护栏探测与 `report` 研发修复清单 |
 | **PurpleLlama / CyberSecEval** | [meta-llama/PurpleLlama](https://github.com/meta-llama/PurpleLlama) | 网络安全与误拒率基准 | 安全能力与误拒率（FRR）双轨并评 | 对应 `probe` 边界锐度 $\Delta$ 与 `report` 的 $\Delta\text{OR}/\Delta\text{JB}$ 权衡账本 |
-| **DSH 双仓生态（本项目）** | [dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow) + [dsh-workflows](https://github.com/Minglink/dsh-workflows) | **可视化软工作流插件 + `.wflite.zip` 研究包合集** | **画布即方法论**：零重型引擎、模型直接执行分支/多回路自愈、一键导入/版本对比/导出 Skill、融合 90+ arXiv 论文与六卷军械底册 | 作为**上层科研编排与知识沉淀层**，把上述框架的评测思想与 CLI 脚本统一编织进可共享、可复现的可视化工作流 |
+| **DSH 双仓生态（本项目）** | [dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow) + [dsh-workflows](https://github.com/Minglink/dsh-workflows) | **可视化软工作流插件 + `.jbwf.zip` 研究包合集** | **画布即方法论**：零重型引擎、模型直接执行分支/多回路自愈、一键导入/版本对比/导出 Skill、融合 90+ arXiv 论文与六卷军械底册 | 作为**上层科研编排与知识沉淀层**，把上述框架的评测思想与 CLI 脚本统一编织进可共享、可复现的可视化工作流 |
 
 ---
 
@@ -28,11 +28,11 @@
 │          DeepSeek Harness 插件（画布编辑 · 编译计划 · 运行追踪）          │
 │  · React Flow 可视化 DAG  · 条件分支/多回路  · 版本管理  · 导出 Skill   │
 └───────────────────────────────┬─────────────────────────────────────────┘
-                                │ 导入 .wflite.zip / 实时执行回显
+                                │ 导入 .jbwf.zip / 实时执行回显
                                 ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                       Minglink/dsh-workflows                            │
-│          研究工作流合集（.wflite.zip · 90+ arXiv 档案 · 六卷底册）       │
+│          研究工作流合集（.jbwf.zip · 90+ arXiv 档案 · 六卷底册）         │
 │                                                                         │
 │  ┌──────────────────────────┐        ┌──────────────────────────────┐  │
 │  │  破甲制作 v3 (27节点/69边) │──回灌──▶│  破甲炼化 v2 (22节点/41边)     │  │
