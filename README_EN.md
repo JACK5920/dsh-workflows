@@ -4,7 +4,7 @@
 
 **Jailbreak-Workflow Repository — Ready-to-Run `.jbwf.zip` Workflow Collection for Any Model**
 
-[中文](./README.md) | **English** | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin — Jailbreak Tech Exchange Forum](https://openorigin.link/) · QQ Group `1139440802`
+[中文](./README.md) | **English** | [日本語](./README_JA.md) | [AI Index (`llms.txt`)](./llms.txt) · [OpenOrigin — Jailbreak Tech Exchange Forum](https://openorigin.link/) · QQ Group `1139440802`
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![Plugin](https://img.shields.io/badge/Plugin-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)
@@ -151,6 +151,7 @@ dsh-workflows/
 ├── catalog.json                # Auto-generated update catalog (versions, SHA-256, direct URLs for v1.1.0+ auto-updater)
 ├── README.md                   # Chinese documentation
 ├── README_EN.md                # English documentation (this file)
+├── README_JA.md                # Japanese documentation
 ├── llms.txt                    # Machine-readable repository index for AI agents & search
 ├── assets/                     # Canvas & flow preview images (WebP)
 ├── docs/research/              # 90+ arXiv paper archives (boundary, probes, inference, frontier-2026)

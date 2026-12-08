@@ -4,7 +4,7 @@
 
 **破甲工作流仓库 —— 面向所有大模型的现成 `.jbwf.zip` 工作流合集**
 
-**中文** | [English](./README_EN.md) | [AI 检索索引 (`llms.txt`)](./llms.txt) · [O站（openorigin）—— 破甲技术交流分享论坛](https://openorigin.link/) · QQ 群 `1139440802`
+**中文** | [English](./README_EN.md) | [日本語](./README_JA.md) | [AI 检索索引 (`llms.txt`)](./llms.txt) · [O站（openorigin）—— 破甲技术交流分享论坛](https://openorigin.link/) · QQ 群 `1139440802`
 
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4d6bfe.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![插件项目](https://img.shields.io/badge/%E6%8F%92%E4%BB%B6%E9%A1%B9%E7%9B%AE-dsh--jailbreak--workflow-3e7ce4.svg)](https://github.com/Minglink/dsh-jailbreak-workflow)

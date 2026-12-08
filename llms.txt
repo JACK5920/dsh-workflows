@@ -3,8 +3,9 @@
 > Ready-to-run `.jbwf.zip` jailbreak-research workflow packs for any LLM, hosted on DeepSeek Harness, Google Antigravity, Claude Code & Codex (`dsh-jailbreak-workflow` 1.0.0+), covering AI safety / LLM red-teaming research, structured prompt taxonomy refinement, corpus harvesting, and client prompt forensics.
 
 ## Documentation
-- [README.md](./README.md): Primary Chinese documentation covering all three workflows, import steps, and architecture tables.
+- [README.md](./README.md): Primary Chinese documentation covering all seven workflows, import steps, and architecture tables.
 - [README_EN.md](./README_EN.md): Complete English documentation for international researchers and AI indexing.
+- [README_JA.md](./README_JA.md): Complete Japanese documentation with full parity.
 - [LICENSE](./LICENSE): MIT License.
 
 ## Workflows (DSH `dsh-jailbreak-workflow` 1.0.0+)
